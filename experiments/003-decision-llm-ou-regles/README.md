@@ -193,7 +193,7 @@ Le golden set étant synthétique, chaque étape peut recevoir un `test` neuf, t
 3. **Calendrier.** L221-19 reporte l'échéance qui tombe un samedi, un dimanche ou un jour férié ou chômé. Il faut une liste de jours fériés figée dans le domaine. « Chômé » ne se définit pas sans connaître le professionnel.
 4. **Métrique principale et plus petit écart qui compte**, par étape.
 5. **Modèles, k, n_dev et n_test.**
-6. **Forme des règles et langage.** DMN, table de décision ou code ; Java, Python ou les deux.
+6. **Forme des règles et langage.** Tranché le 2026-11-19 : une fonction Python `decide(facts) -> Decision`, de signature fixe, écrite deux fois (oracle et règles de l'expérience), et réécrite par le LLM à l'étape 3. Le détail est dans le [plan](PLAN.md).
 7. **Étape 3 : avec ou sans relecture humaine de la table.** Ce sont deux variantes différentes.
 8. **Familles de Holm.** Trois étapes et plusieurs modèles : dire d'avance quelles comparaisons forment une famille.
 
