@@ -46,10 +46,99 @@ Aucune comparaison ne mêle les deux décisions.
 |---|---|
 | Entrée | Un cas rédigé en langage naturel : le contrat, les dates, et la date D à laquelle le consommateur veut se rétracter |
 | Sortie | `oui`, `non : hors champ`, `non : exclusion` ou `non : délai expiré` |
-| Articles | L221-18 à L221-28 (champ, délai, prolongation, exclusions), et les définitions qu'ils utilisent (L221-1 notamment). Périmètre exact à trancher avec le schéma des faits |
+| Articles codés | L221-18 (champ, point de départ), L221-19 (calcul), L221-20 (prolongation), L221-28 (exclusions, sauf le 8°) ; L221-1, I et II (contrat à distance, hors établissement, biens et services) ; L221-4 (eau, gaz, électricité, contenu numérique) |
+| Article porté par un fait | L221-5, 7° : on sait seulement si l'information sur la rétractation a été donnée, pas si son contenu est conforme |
+| Hors périmètre | L221-2 et L221-3 : le générateur ne produit que des contrats entre un professionnel et un consommateur, que L221-2 n'exclut pas. L221-28, 8° (réparation urgente), dont l'issue partielle n'entre pas dans les quatre sorties. L221-1, III (contenu numérique payé en données personnelles). L221-21 à L221-27 : modalités et effets de la rétractation, pas la décision |
 | Source | `domains/droit-consommation/data/v1/articles.jsonl`, articles en vigueur au 13/07/2025 |
 
-**Schéma des faits : à écrire.** Il décrit des faits élémentaires (ce qui est vendu, quand, comment), jamais une conclusion juridique : c'est aux règles de la tirer. Il est commun aux deux bras.
+Le calcul du délai est fait par les règles, pas par un modèle. Le calendrier des jours fériés est donc une entrée des règles seulement, et aucun des deux bras n'a à le connaître.
+
+**Schéma des faits** (fixé le 2026-11-19). Il s'écrit en quatre blocs, dans l'ordre où les règles s'en servent : le champ, le point de départ et le calcul du délai, la prolongation, les exclusions. Il est commun aux deux bras et suit quatre principes (tranchés le 2026-11-19) :
+
+1. **Des faits élémentaires.** Un fait décrit ce qui s'est passé, jamais une conclusion juridique (« hors établissement », « exclu ») : c'est aux règles de la tirer.
+2. **Chaque fait fermé se pose en question de l'API.** Un booléen devient une question `noul`, une énumération une question `choice`. Les dates et les durées passent par l'extracteur commun.
+3. **Les faits sans objet.**
+   - Un booléen est toujours posé, avec la consigne « faux si sans objet ». Les règles ne le lisent que sous sa condition.
+   - Une énumération qui peut être sans objet a une option `not_applicable`.
+   - Les deux bras suivent la même convention.
+4. **Le seuil d'un `noul` est fixé une fois pour toutes :** une probabilité de 0,5 ou plus vaut « vrai ». Il ne fait pas partie de l'itération.
+
+**Bloc 1 — Le champ** (tranché le 2026-11-19)
+
+| Fait | Type | Valeurs et sens | Article |
+|---|---|---|---|
+| `conclusion_mode` | `choice` | `remote` : sans présence physique simultanée, par des techniques de communication à distance seulement, jusqu'à la conclusion. `in_person` : les deux parties sont présentes | L221-1, I, 1° et 2° |
+| `conclusion_place` | `choice` | `professional_premises` : le lieu où le professionnel exerce d'habitude. `elsewhere` : domicile, lieu de travail, voie publique… `not_applicable` : contrat à distance | L221-1, I, 2° a |
+| `after_phone_solicitation` | `noul` | Le professionnel a appelé le consommateur, et le contrat a été conclu à la suite de cet appel | L221-18, al. 1 |
+| `solicited_elsewhere_just_before` | `noul` | Juste avant la conclusion, le consommateur a été sollicité personnellement, en présence physique des deux parties, hors des locaux du professionnel | L221-1, I, 2° b |
+| `during_sales_excursion` | `noul` | Le contrat a été conclu pendant une excursion organisée par le professionnel pour vendre | L221-1, I, 2° c |
+| `contract_object` | `choice` | `goods`. `service`. `goods_with_service` : un bien avec un service associé, livraison comprise. `utility` : eau, gaz ou électricité non conditionnés, ou chauffage urbain. `digital_content` : contenu numérique sans support matériel | L221-1, II ; L221-4 |
+
+- `goods_with_service` est une option à part. L221-1, II assimile ce contrat à une vente, mais l'assimiler est une conclusion, que les règles doivent tirer. Il en va de même pour le gaz en bouteille : c'est un `goods`, parce qu'il est conditionné. Les cas proches de la frontière testent la lecture.
+- Le « système organisé de vente à distance » (L221-1, I, 1°) n'a pas de fait. Le générateur ne produit que des contrats à distance conclus dans un système organisé : site marchand, vente par catalogue, centre d'appels.
+
+**Bloc 2 — Le point de départ et le calcul du délai** (tranché le 2026-11-19)
+
+| Fait | Type | Valeurs et sens | Article |
+|---|---|---|---|
+| `delivery_pattern` | `choice` | `single` : un seul envoi. `multiple_separate` : plusieurs biens livrés séparément, ou un bien en lots ou en pièces livrés de façon échelonnée. `regular_supply` : livraison régulière de biens pendant une période définie. `not_applicable` : pas de bien | L221-18, al. 3 et 4 |
+| `conclusion_date` | date, extracteur commun | Jour de la conclusion du contrat | L221-18, 1° |
+| `receipt_dates` | liste de dates, extracteur commun | Les réceptions, par le consommateur ou par un tiers qu'il a désigné, autre que le transporteur | L221-18, 2° |
+| `withdrawal_date` | date, extracteur commun | La date D, à laquelle le consommateur veut se rétracter | — |
+
+- **Des dates sans ambiguïté.** Les deux bras reçoivent les mêmes dates : un piège sur une date mesurerait l'extracteur, pas le levier. Le générateur rédige donc les dates clairement, et les cas difficiles portent sur les faits fermés. L'exactitude de l'extracteur est publiée en métrique secondaire.
+- **Demande faite avant le début du délai.** Le générateur en produit seulement pour un bien vendu hors établissement : L221-18, 2° permet alors de se rétracter dès la conclusion, et la règle donne `oui`. Il n'en produit pas pour les autres contrats, parce que le texte ne le tranche pas.
+- **Le calendrier.** C'est une entrée des règles. Il contient les onze fêtes légales de L3133-1 du Code du travail, en métropole, pour les années couvertes par les dates générées. La liste est figée dans le domaine, sans bibliothèque. Le texte de L3133-1 est à vérifier sur Légifrance avant de coder la liste. Les jours « chômés » qui ne sont ni un samedi, ni un dimanche, ni un jour férié ne sont pas traités.
+
+**Bloc 3 — La prolongation** (tranché le 2026-11-19)
+
+| Fait | Type | Valeurs et sens | Article |
+|---|---|---|---|
+| `withdrawal_info_before_conclusion` | `noul` | Avant la conclusion, le professionnel a donné les conditions, le délai et les modalités de la rétractation, ainsi que le formulaire type | L221-20, al. 1 ; L221-5, 7° |
+| `withdrawal_info_late_date` | date, extracteur commun | Si les informations sont arrivées plus tard : le jour où le consommateur les a reçues. Vide sinon | L221-20, al. 2 |
+
+- **Des informations complètes ou absentes.** Une information partielle, par exemple sans formulaire type, demanderait de juger si elle a été donnée « dans les conditions prévues ». Le générateur n'en produit pas.
+- **Pas d'information tardive pendant le délai initial.** L221-20, al. 2 ne vise que l'information reçue pendant la prolongation. Le générateur ne produit pas d'information reçue en retard mais avant la fin du délai initial.
+- **D loin des échéances prolongées.** Deux points de calcul sont discutables : le report de L221-19, 3° vaut-il pour la fin des douze mois et pour celle des quatorze jours après l'information ? Le jour de réception de l'information compte-t-il ? Dans les cas prolongés, le générateur place donc D à au moins 7 jours de l'échéance, avant ou après, pour qu'aucune de ces conventions ne change l'issue. Les D tout près de l'échéance sont réservées au délai initial.
+
+**Bloc 4 — Les exclusions de L221-28, sauf le 8°** (tranché le 2026-11-19)
+
+*Exécution avant la fin du délai*
+
+| Fait | Type | Valeurs et sens | Article (L221-28) |
+|---|---|---|---|
+| `service_fully_performed_date` | date, extracteur commun | Jour où le service a été entièrement exécuté. Vide sinon | 1° |
+| `performance_start_date` | date, extracteur commun | Début de la fourniture du contenu numérique. Vide sinon | 13° |
+| `payment_obligation` | `noul` | Le contrat oblige le consommateur à payer | 1° et 13° |
+| `prior_express_consent` | `noul` | Le consommateur a donné son accord préalable et exprès pour que l'exécution commence avant la fin du délai | 1° et 13° a |
+| `loss_acknowledged` | `noul` | Il a reconnu qu'il perdrait son droit de rétractation | 1° et 13° b |
+| `consent_confirmation_provided` | `noul` | Le professionnel lui a confirmé cet accord (L221-13, al. 2) | 13° c |
+
+*Nature du bien ou du service*
+
+| Fait | Type | Valeurs et sens | Article (L221-28) |
+|---|---|---|---|
+| `price_fluctuation` | `choice` | Le prix dépend de fluctuations que le professionnel ne contrôle pas. `none` : non. `financial_market` : sur un marché financier. `other_market` : sur un autre marché | 2° et 7° |
+| `made_to_spec_or_personalized` | `noul` | Bien confectionné selon les spécifications du consommateur, ou nettement personnalisé | 3° |
+| `perishable` | `noul` | Bien qui se détériore ou se périme rapidement | 4° |
+| `hygiene_sealed` | `noul` | Bien scellé qui ne peut pas être renvoyé, une fois ouvert, pour des raisons d'hygiène ou de santé | 5° |
+| `sealed_media_or_software` | `noul` | Enregistrement audio ou vidéo, ou logiciel, livré scellé | 9° |
+| `unsealed_by_consumer` | `noul` | Le consommateur a descellé le bien après la livraison | 5° et 9° |
+| `inseparably_mixed` | `noul` | Après la livraison, le bien a été mélangé de manière indissociable avec d'autres articles | 6° |
+| `alcoholic_beverage` | `noul` | Boisson alcoolisée | 7° |
+| `delivery_deferred_over_30_days` | `noul` | Livraison différée de plus de trente jours après la conclusion | 7° |
+| `press_publication` | `choice` | `single_issue` : journal, périodique ou magazine à l'unité. `subscription` : abonnement à cette publication. `not_applicable` : pas de presse | 10° |
+| `public_auction` | `noul` | Contrat conclu lors d'une enchère publique | 11° |
+| `service_category` | `choice` | `accommodation` (hébergement non résidentiel), `goods_transport`, `car_rental`, `catering`, `leisure`, `other`, `not_applicable` (pas un service) | 12° |
+| `fixed_date_or_period` | `noul` | Le service doit être fourni à une date ou pendant une période déterminée | 12° |
+
+- **L'exécution passe par des dates.** Les règles comparent les dates d'exécution à D et à la fin du délai. Un `noul` « exécuté avant D ? » ferait faire au modèle une comparaison de dates.
+- **Des cas sans jugement.** « Nettement personnalisés », « rapidement », « raisons d'hygiène », « enchère publique » : le générateur ne produit que des cas tranchés. Il ne produit pas de vente sur une plateforme d'enchères en ligne, dont le statut d'enchère publique n'est pas dit par le texte du corpus.
+- **Un seul statut par contrat.** Tous les biens d'un même contrat sont exclus, ou aucun ne l'est. Une issue partielle n'entre pas dans les quatre sorties.
+
+**Ordre des « non ».** Quand plusieurs s'appliquent, le premier dans cet ordre l'emporte (tranché le 2026-11-19) : `non : hors champ`, puis `non : exclusion`, puis `non : délai expiré`. Le champ conditionne l'existence du droit. Une exclusion empêche de l'exercer, quel que soit le délai.
+
+**Bilan du schéma.** Il compte 25 faits fermés (6 + 1 + 1 + 17), posés en un seul appel au modèle de décision, et 6 dates pour l'extracteur commun.
 
 **Les dates sont communes aux deux bras (tranché le 2026-11-19).** L'API Decisions ne rend que des probabilités, des choix, des scores et des zones d'image : elle ne sait pas rendre une date. Les faits datés viennent donc d'un même extracteur, partagé par la baseline et la variante. Seuls les faits fermés (booléens, énumérations) changent de lecteur. Le levier est ainsi isolé, au prix d'une limite : la variante n'élimine pas tout appel LLM. Qui extrait les dates reste à trancher.
 
@@ -160,7 +249,7 @@ Le split `dev` sert à mettre au point les variantes, le split `test` à les jug
    - **Repli si `pplx-decider-v1.3:free` disparaît ou change d'endpoint.** Avant le gel, on passe à `pplx-decider-v1.2`, et le budget N de cycles sur le `dev` repart de zéro pour ce bras. Après le gel, on note l'incident dans les limites et Decider sort du verdict : on ne change pas de modèle après le gel.
 
    Source : 44 modèles de décision listés par `GET /api/v1/models?output_modalities=decisions` au 2026-11-19.
-2. **Schéma des faits de l'étape 1, et son périmètre d'articles.** À écrire ensemble, fait par fait.
+2. **Schéma des faits de l'étape 1, et son périmètre d'articles.** Tranché le 2026-11-19 : voir [Décisions étudiées](#décisions-étudiées). Le JSON Schema viendra avec la spec de notation.
 3. **Qui extrait les faits datés à l'étape 1.** Le LLM de la baseline lui-même, ou un extracteur distinct.
 4. **Règles de l'étape 1.** Elles servent aux deux bras et calculent l'étiquette : une erreur juridique ne biaise donc pas le delta, mais elle peut rendre invisible une erreur de lecture sur un fait que la règle ignore. Proposition : une seule écriture, dans le générateur (Claude, en TDD), contrôlée par des cas écrits à la main depuis les articles.
 5. **Confiance du LLM à l'étape 2.** Trois options :
@@ -187,7 +276,10 @@ Limites connues dès le cadrage, à compléter après les runs :
 
 - **Une API en alpha.** `/api/alpha/decisions` peut changer. Elle ne documente ni `temperature` ni `seed`. Les versions des modèles et la date des runs seront citées.
 - **Des cas synthétiques**, rédigés à partir de faits ou de cas de liste tirés au hasard, et non des litiges ou des contrats réels.
-- **Des cas sans ambiguïté.** Le générateur ne produit que des cas que le texte tranche. L'expérience ne dit rien des cas limites.
+- **Des cas sans ambiguïté.** Le générateur ne produit que des cas que le texte tranche. À l'étape 1, cela exclut les exclusions de L221-28 qui demandent un jugement, les enchères sur une plateforme en ligne, et les contrats où certains biens seulement sont exclus. L'expérience ne dit rien des cas limites.
+- **Étape 1 : un système organisé supposé.** Tous les contrats à distance sont conclus dans un système organisé de vente à distance. Un contrat conclu par un simple échange de messages, hors de tout système organisé, n'est pas couvert : le classer demanderait un jugement.
+- **Étape 1 : un calendrier de métropole.** Il ne contient ni les jours fériés propres à l'Alsace-Moselle, ni ceux de l'outre-mer. Un jour chômé qui n'est ni un samedi, ni un dimanche, ni un jour férié de la liste n'est pas traité.
+- **Étape 1 : une prolongation simplifiée.** Pas d'information partielle, pas d'information tardive reçue pendant le délai initial, et des dates D loin des échéances prolongées. Le calcul exact de ces échéances n'est donc pas mis à l'épreuve.
 - **Étape 1 : des dates communes.** Le modèle de décision ne lit pas les dates. La variante garde donc un extracteur pour elles, et son coût est celui d'un pipeline mixte.
 - **Étape 2 : « aucune » n'est pas « non abusive ».** Le critère général de L212-1 n'est pas jugé.
 - **Decider sur une version gratuite.** Trois conséquences :
