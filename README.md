@@ -58,14 +58,13 @@ Une spec versionnée suit la même règle que les données : une fois publiée, 
 |---|---|---|
 | Design d'outils MCP | [001 — Outils par intention ou miroir REST ?](experiments/001-mcp-outils-par-intention/README.md) | Terminée ([rapport final](experiments/001-mcp-outils-par-intention/results/2026-11-19-rapport-final.md)) : B meilleure de +24,6 pts avec Mistral small ; non concluant (plafond) avec Gemini Flash-Lite et Claude Haiku 5.5 |
 | RAG | [002 — Notre RAG répond mal : quels sont les plus gros leviers ?](experiments/002-leviers-rag/README.md) | Conclue le 2026-11-15 (run consolidé 2, golden set v5 ; [rapport final](experiments/002-leviers-rag/results/2026-11-19-rapport-final.md)) : le RAG naïf d'abord (+28 à +44 pts de `correct`) ; puis trois leviers du même ordre : 20 passages au lieu de 5 (+4,4 à +9,4 pts, concluant avec un modèle sur trois), un meilleur générateur (+5,6 et +7,1 pts, et 16 à 25 pts de réponses inventées en moins), le RAG agentique (+2,8 à +6,7 pts selon le modèle, concluant avec Gemini 4 Carbon) ; reformulation sans effet à 5 pts près avec deux modèles sur trois ; reclassement après 20 passages et abstention sous un score de reclassement non concluants ; consigne d'abstention utile ou nuisible selon le modèle |
-| Décision : LLM ou règles | [003 — Décision réglementaire : où placer le LLM ?](experiments/003-decision-llm-ou-regles/README.md) | Cadrage (proposition du 2026-11-19) : protocole non figé, aucun run |
 
 ### Par domaine
 
 | Domaine | Contenu | Expériences |
 |---|---|---|
 | [magasin](domains/magasin/README.md) | Catalogue d'environ 50 produits, 5 magasins, stocks (synthétiques) | 001 |
-| [droit-consommation](domains/droit-consommation/README.md) | Code de la consommation, 2 150 articles en vigueur au 13/07/2025 (LEGI, Licence Ouverte) ; golden set `rag-qa` de 200 questions (v1), étendu à 366 (v5) | 002, 003 (cadrage) |
+| [droit-consommation](domains/droit-consommation/README.md) | Code de la consommation, 2 150 articles en vigueur au 13/07/2025 (LEGI, Licence Ouverte) ; golden set `rag-qa` de 200 questions (v1), étendu à 366 (v5) | 002 |
 
 ## Résultats clés
 
