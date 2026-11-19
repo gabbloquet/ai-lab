@@ -134,7 +134,7 @@ Les hypothèses ci-dessous sont des propositions. Le sens attendu et le plus pet
 - **Étape 3.**
   - **H1 :** à écrire. Les règles écrites à la main servent d'oracle : la table du LLM ne peut pas faire mieux sur le contenu des règles. La question est la même qu'à l'étape 2 : combien perd-on ? Le gain attendu est ailleurs, dans le temps d'écriture des règles, qui n'est pas mesuré ici.
   - **H0 :** pas de différence mesurable.
-- **Plus petit écart qui compte en pratique :** à trancher, par étape.
+- **Plus petit écart qui compte en pratique :** 5 points d'exactitude de la décision, pour les trois étapes (tranché le 2026-11-19). Aux étapes 2 et 3, où l'on attend une perte, le verdict dit si l'IC exclut une perte de 5 points.
 
 ## Protocole
 
@@ -150,7 +150,7 @@ Les hypothèses ci-dessous sont des propositions. Le sens attendu et le plus pet
 | Répétitions | k à trancher. À l'étape 3, l'unité de répétition est la table générée, pas l'appel : il faut k générations pour mesurer une dispersion |
 | Implémentations | À trancher (`java/`, `python/`) |
 
-**Taille de l'échantillon.** MDE = (t₀,₉₇₅ + t₀,₈₀) × s_d / √n_test. Le golden set est synthétique : n_test se choisit d'après le plus petit écart qui compte, et non l'inverse. Ce qui borne la taille est la relecture des cas rédigés. Hypothèse sur s_d et MDE : à écrire.
+**Taille de l'échantillon.** MDE = (t₀,₉₇₅ + t₀,₈₀) × s_d / √n_test. Le golden set est synthétique : n_test se choisit d'après le plus petit écart qui compte, et non l'inverse. Ce qui borne la taille est la relecture des cas rédigés. Avec l'hypothèse s_d ≈ 0,3, à mesurer sur le `dev`, un MDE de 5 points demande environ 280 cas ; 3 points en demanderaient environ 780. n_test est à recalculer avec le s_d du `dev`, avant le gel.
 
 **Lancer un run :** à écrire.
 
@@ -177,7 +177,7 @@ Le golden set étant synthétique, chaque étape peut recevoir un `test` neuf, t
 
 ## Mesures
 
-- **Métrique principale, qui porte le verdict :** proposition : l'exactitude de la décision, parmi les quatre issues. À trancher : la date limite compte-t-elle dans la métrique principale ?
+- **Métrique principale, qui porte le verdict :** l'exactitude de la décision, parmi les quatre issues (tranché le 2026-11-19). La date limite n'y entre pas : la question posée est « peut-il encore se rétracter ? ». Pour que la décision mette le calcul du délai à l'épreuve, le générateur place une part des dates D à quelques jours de l'échéance, avant ou après. La part et l'écart sont à fixer avec le générateur.
 - **Métriques secondaires, publiées sans porter le verdict :**
   - exactitude de la date limite ;
   - exactitude des faits extraits (étapes 1 et 2) ;
@@ -191,7 +191,7 @@ Le golden set étant synthétique, chaque étape peut recevoir un `test` neuf, t
 1. **Schéma des faits.** Tranché le 2026-11-19 : des faits élémentaires que les règles combinent, et non un champ « motif d'exclusion » que le LLM qualifierait. Avec un tel champ, le LLM ferait le raisonnement juridique et les règles n'auraient presque plus rien à décider. Le [schéma](#schéma-des-faits) fixe aussi l'ordre des « non » et écarte les demandes faites avant le début du délai.
 2. **Renvois hors périmètre.** Tranché le 2026-11-19 : L221-1, L221-4, L221-5 (7°) et L221-13 sont lus et portés par des faits du schéma ; L221-2 et L221-3 restent hors périmètre.
 3. **Calendrier.** Tranché le 2026-11-19. L221-19 reporte l'échéance qui tombe un samedi, un dimanche ou un jour férié ou chômé. Le calendrier est une entrée de la fonction, `decide(facts, holidays)`, et le LLM seul reçoit la même liste dans son contexte. La liste reprend les onze fêtes légales de L3133-1 du Code du travail, en métropole : 1ᵉʳ janvier, lundi de Pâques, 1ᵉʳ mai, 8 mai, Ascension, lundi de Pentecôte, 14 juillet, 15 août, Toussaint, 11 novembre, 25 décembre. Source : [code.travail.gouv.fr](https://code.travail.gouv.fr/fiche-ministere-travail/les-jours-feries-et-les-ponts), page mise à jour le 03/07/2025, vérifiée le 2026-11-19. Le texte n'a pas été relu sur Légifrance. « Chômé » n'est pas traité, puisqu'il ne se définit pas sans connaître le professionnel.
-4. **Métrique principale et plus petit écart qui compte**, par étape.
+4. **Métrique principale et plus petit écart qui compte.** Tranché le 2026-11-19 : l'exactitude de la décision, et 5 points pour les trois étapes. Voir [Hypothèse](#hypothèse) et [Mesures](#mesures).
 5. **Modèles, k, n_dev et n_test.**
 6. **Forme des règles et langage.** Tranché le 2026-11-19 : une fonction Python `decide(facts) -> Decision`, de signature fixe, écrite deux fois (oracle et règles de l'expérience), et réécrite par le LLM à l'étape 3. Le détail est dans le [plan](PLAN.md).
 7. **Étape 3 : avec ou sans relecture humaine de la table.** Ce sont deux variantes différentes.

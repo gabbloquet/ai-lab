@@ -52,6 +52,7 @@ La 003 mesure ces trois rôles sur une même décision : « à la date D, le con
 - Les règles de l'expérience s'écrivent en Python. Le serveur MCP de l'étape 2 suivra le SDK MCP Python, déjà utilisé par l'étape 8 de la 002 (`experiments/002-leviers-rag/mcp_server/`).
 - Les règles prennent la forme d'une fonction Python `decide(facts) -> Decision`, de signature fixe, et non d'une table déclarative. À l'étape 3, le LLM écrit la même fonction, exécutée isolée. Une table aurait obligé à sortir le calcul du délai (L221-19, L221-20) dans une fonction commune : l'étape 3 n'aurait plus testé la partie la plus difficile.
 - Le calendrier des jours fériés est une entrée de la fonction : `decide(facts, holidays) -> Decision`. Les deux écritures, la fonction du LLM à l'étape 3 et le LLM seul de l'étape 1 reçoivent la même liste : sinon, on mesurerait aussi la mémoire du LLM sur les jours fériés. La liste est figée dans le domaine, sans bibliothèque, pour les années couvertes par les dates générées. Ce sont les onze fêtes légales de L3133-1 du Code du travail, en métropole, sans les jours propres à l'Alsace-Moselle ni à l'outre-mer. « Chômé » n'est pas traité : c'est une limite écrite.
+- La métrique principale est l'exactitude de la décision, parmi les quatre issues ; la date limite est une métrique secondaire. Le plus petit écart qui compte est de 5 points, pour les trois étapes : environ 280 cas de `test` avec s_d ≈ 0,3, contre environ 780 pour 3 points. C'est la relecture des cas qui fixe ce choix.
 
 ## Feuille de route
 
