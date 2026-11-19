@@ -47,6 +47,7 @@ La 003 mesure ces trois rôles sur une même décision : « à la date D, le con
 - L221-2 (contrats exclus du chapitre) et L221-3 (extension à certains professionnels) restent hors périmètre : on suppose un consommateur et un contrat que L221-2 n'exclut pas. C'est une limite écrite.
 - Le contrat signé en magasin juste après un démarchage ailleurs (L221-1, 2° b) est dans le périmètre : c'est un contrat hors établissement.
 - L'exclusion 8° de L221-28 (réparation urgente) sort du générateur : elle ne vaut que dans la limite des pièces et travaux strictement nécessaires, et son issue partielle n'entre pas dans les quatre sorties.
+- Le schéma des faits est écrit dans le README : 31 faits. Quand plusieurs « non » s'appliquent, l'ordre est hors champ, exclusion, puis délai expiré. Le générateur ne produit pas de demande faite avant le début du délai.
 
 ## Feuille de route
 
