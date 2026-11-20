@@ -174,7 +174,11 @@ Le sens attendu et le plus petit écart qui compte sont à trancher pour chaque 
 - **Étape 2.**
   - **H1 :** à écrire. Les probabilités d'un modèle de décision sont produites par construction. Il pourrait automatiser plus de cas qu'un LLM à exactitude égale, même s'il est moins exact sans seuil. L'index AA dit pourtant ces modèles surconfiants, sur des benchmarks de connaissances.
   - **H0 :** pas de différence mesurable de couverture.
-- **Plus petit écart qui compte en pratique :** à trancher, pour chaque étape.
+- **Plus petit écart qui compte en pratique** (tranché le 2026-11-20) :
+  - **étape 1 :** 5 points d'exactitude de la décision ;
+  - **étape 2 :** 10 points de couverture, soit 10 % de clauses en moins envoyées à un humain. Avec 5 points, il faudrait environ 1 100 clauses, hors de portée en relecture.
+
+  Le verdict dit si l'IC exclut cet écart, en gain et en perte.
 
 ## Protocole
 
@@ -186,8 +190,8 @@ Le sens attendu et le plus petit écart qui compte sont à trancher pour chaque 
 | Ce qui est fixé | Le cas, les faits datés, les règles, le texte des articles fourni | La clause, le texte des articles fourni |
 | Contexte fourni | Les articles du périmètre, fixes, sans récupération (la récupération a été mesurée par la 002) | R212-1, R212-2 et R212-4 en entier, fixes. R212-4 est fourni en entier, sans couper les alinéas 1 et 2, pour rester fidèle au texte |
 | Modèles | LLM : `mistralai/mistral-small-2603`, `mistralai/mistral-large-4-0`, et `mistralai/ministral-14b-2512` sous condition (voir point 1). Modèles de décision : `typesafe/jev-1.14`, `perplexity/pplx-decider-v1.3:free`. Un verdict par paire « modèle de décision / LLM » | Idem |
-| Golden set | À créer : `domains/droit-consommation/golden/<famille>/v1`, synthétique et seedé | Idem, autre famille |
-| Répétitions | k à trancher. L'API ne documente ni `temperature` ni `seed` : la dispersion se mesure, elle ne se suppose pas | Idem |
+| Golden set | À créer : `domains/droit-consommation/golden/<famille>/v1`, synthétique et seedé. n_dev = 150 ; n_test ≈ 400, à recalculer | Idem, autre famille. n_dev = 200 ; n_test ≈ 280, à recalculer |
+| Répétitions | k = 3. L'API Decisions ne documente ni `temperature` ni `seed` : la dispersion se mesure, elle ne se suppose pas. Le score d'un cas est la moyenne de ses k passages | k = 3. Pour le LLM, une répétition est un lot de 10 tirages, soit 30 appels par cas |
 | Implémentations | À trancher | Idem |
 
 **Faits sans objet.** Ils suivent le principe 3 du schéma, le même pour les deux bras :
@@ -200,7 +204,18 @@ Le sens attendu et le plus petit écart qui compte sont à trancher pour chaque 
 - Étape 1 : les faits sont tirés dans l'espace du schéma.
 - Étape 2 : chaque clause est tirée d'un cas de R212-1 ou de R212-2, ou rédigée hors liste. Les clauses `aucune` incluent des quasi-cas, par exemple une clause de résiliation réciproque, proche du 8° de R212-1.
 
-**Taille de l'échantillon.** MDE = (t₀,₉₇₅ + t₀,₈₀) × s_d / √n_test. Les golden sets étant synthétiques, n_test se choisit d'après le plus petit écart qui compte. Ce qui borne la taille est la relecture des cas rédigés. s_d est à mesurer sur le `dev`.
+**Taille de l'échantillon** (tranché le 2026-11-20). MDE = (t₀,₉₇₅ + t₀,₈₀) × s_d / √n_test. Les golden sets étant synthétiques, n_test se choisit d'après le plus petit écart qui compte, et ce qui borne la taille est la relecture des cas rédigés. Le calcul se fait en approximation normale, avec une puissance de 80 %. Le α retenu est celui du test le plus strict de Holm, α/m, puisque c'est lui qui borne la puissance.
+
+| Étape | Écart qui compte | s_d supposé | Sans correction | m = 4 | m = 6 |
+|---|---|---|---|---|---|
+| 1 | 5 points | 0,3 | 282 | **402** | 436 |
+| 2 | 10 points | 0,4 | 125 | 179 | 194 |
+| 2 | 10 points | 0,5 | 196 | **279** | 303 |
+
+- **À l'étape 2, s_d est plus élevé.** La couverture se note 0 ou 1 par cas, et l'écart dépend de la part des clauses que les deux bras automatisent ensemble.
+- **n_test est recalculé avant le gel,** quand deux valeurs sont connues : le s_d mesuré sur le `dev`, et m, que fixe la règle de Ministral 14B.
+- **Pourquoi n_dev = 200 à l'étape 2 :** il faut choisir un seuil à 98 %, et 200 cas tolèrent 4 erreurs au lieu de 3.
+- **Le coût en relecture** est d'environ 1 000 textes pour les deux étapes. La stratégie de relecture se fixe avec les golden sets.
 
 **Lancer un run :** à écrire.
 
@@ -212,7 +227,7 @@ Le split `dev` sert à mettre au point les variantes, le split `test` à les jug
 2. **Gel avant le run final.** Les variantes sont figées par un commit, et plus rien ne change ensuite.
 3. **Un seul run sur le `test`.** On ne relance pas pour obtenir un meilleur résultat. Un run raté pour une raison technique (panne, quota dépassé) se relance en entier, et l'incident est noté dans les Limites.
 
-**Budget d'itération :** N = … cycles par variante (à fixer).
+**Budget d'itération :** N = 3 cycles par bras et par étape (tranché le 2026-11-20). Un bras est un modèle : chacun des deux LLM (trois avec Ministral 14B) et chacun des deux modèles de décision.
 
 **Journal d'itération**, sur le `dev` uniquement :
 
@@ -287,8 +302,14 @@ Le split `dev` sert à mettre au point les variantes, le split `test` à les jug
 
    Voir [Décisions étudiées](#décisions-étudiées).
 7. **Métrique principale de l'étape 2.** Tranché le 2026-11-20 : la couverture à 98 % d'exactitude, avec un seuil choisi sur le `dev` et une garde jugée sur le point. Voir [Mesures](#mesures). Choisir le seuil demande assez de cas sur le `dev` : avec 150 cas, une cible de 98 % ne tolère que 3 erreurs. C'est une contrainte pour n_dev (point 8).
-8. **Plus petit écart qui compte, k, n_dev, n_test, budget N.** Pour chaque étape.
-9. **Familles de Holm.** Deux étapes et plusieurs paires de modèles : dire d'avance quelles comparaisons forment une famille.
+8. **Plus petit écart qui compte, k, n_dev, n_test, budget N.** Tranché le 2026-11-20 :
+   - plus petit écart qui compte : 5 points à l'étape 1, 10 points à l'étape 2 ;
+   - n_dev : 150 et 200 ;
+   - n_test : environ 400 et 280, recalculés avant le gel ;
+   - k = 3 et N = 3.
+
+   Voir [Protocole](#protocole).
+9. **Familles de Holm.** Tranché le 2026-11-20 : une famille par étape, avec m = 4 comparaisons, ou 6 si Ministral 14B entre. Une famille par LLM gonflerait le risque de faux positif sur la réponse de l'étape. Une famille pour toute l'expérience serait trop stricte, puisque les deux étapes posent deux questions.
 10. **Langage et client de l'API Decisions.** Le client fait partie du développement d'API, qui s'écrit ensemble.
 
 ## Résultats
