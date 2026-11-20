@@ -1,0 +1,10 @@
+[project]
+name = "exp003-decision"
+version = "0.1.0"
+description = "Expérience 003 : un modèle de décision peut-il remplacer un LLM sur une décision réglementaire fermée ?"
+requires-python = ">=3.13"
+dependencies = []
+
+[build-system]
+requires = ["uv_build>=0.13.5,<0.14"]
+build-backend = "uv_build"
