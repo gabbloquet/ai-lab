@@ -150,12 +150,19 @@ Deux options ont été écartées :
 
 | Élément | Valeur |
 |---|---|
-| Entrée | Une clause d'un contrat entre un professionnel et un consommateur, rédigée en langage naturel |
+| Entrée | Une courte fiche du contrat (type, durée déterminée ou indéterminée), puis une clause de ce contrat, rédigée en langage naturel. La fiche est la même pour les deux bras |
 | Sortie | `noire` (R212-1, 12 cas, abusive de manière irréfragable), `grise` (R212-2, 10 cas, présumée abusive sauf preuve contraire), `aucune` |
-| Articles | R212-1, R212-2 ; L212-1 pour le cadre. R212-3 et R212-4 (exceptions pour les services financiers et certaines modifications de prix) : à trancher |
+| Articles codés | R212-1, R212-2 ; R212-4, al. 3 (modification du prix d'un contrat à durée indéterminée, avec un préavis raisonnable et la faculté de résilier) et al. 4 (modification liée à l'évolution technique, sans hausse de prix ni perte de qualité) ; L212-1 pour le cadre |
+| Hors périmètre | R212-3, et R212-4, al. 1 et 2 : le générateur ne produit ni services financiers, ni produits au prix indexé sur un cours, ni devises. Leurs conditions (« motif légitime », « dans les meilleurs délais ») demandent un jugement |
 | Source | `domains/droit-consommation/data/v1/articles.jsonl`, articles en vigueur au 13/07/2025 |
 
 `aucune` veut dire « hors des deux listes », pas « non abusive » : une clause hors liste peut encore être abusive au sens général de L212-1, qui demande un jugement. L'expérience ne le tranche pas.
+
+**Les exceptions de R212-4, al. 3 et 4** (tranché le 2026-11-20). Une clause couverte par l'une d'elles n'est plus dans les listes : son issue est `aucune`. Ces clauses sont courantes, par exemple un abonnement dont le prix peut évoluer après un préavis. Ce sont les quasi-cas les plus réalistes de l'issue `aucune`.
+- **Une convention pour « délai raisonnable » (al. 3).** Le générateur ne produit que des cas tranchés.
+  - Un préavis d'au moins un mois, avec la faculté de résilier dite explicitement, vaut délai raisonnable.
+  - Aucun préavis, ou aucune faculté de résilier, ne vaut pas exception.
+  - Les préavis plus courts qu'un mois ne sont pas produits.
 
 ## Hypothèse
 
@@ -177,7 +184,7 @@ Le sens attendu et le plus petit écart qui compte sont à trancher pour chaque 
 | Variante | Un modèle de décision répond aux faits fermés (`noul`, `choice`), les règles décident | Un modèle de décision répond à une question `choice` à trois issues |
 | Ce qui change | Le lecteur des faits fermés | Le modèle qui décide, et la source de la confiance |
 | Ce qui est fixé | Le cas, les faits datés, les règles, le texte des articles fourni | La clause, le texte des articles fourni |
-| Contexte fourni | Les articles du périmètre, fixes, sans récupération (la récupération a été mesurée par la 002) | R212-1 et R212-2, fixes |
+| Contexte fourni | Les articles du périmètre, fixes, sans récupération (la récupération a été mesurée par la 002) | R212-1, R212-2 et R212-4 en entier, fixes. R212-4 est fourni en entier, sans couper les alinéas 1 et 2, pour rester fidèle au texte |
 | Modèles | LLM : `mistralai/mistral-small-2603`, `mistralai/mistral-large-4-0`, et `mistralai/ministral-14b-2512` sous condition (voir point 1). Modèles de décision : `typesafe/jev-1.14`, `perplexity/pplx-decider-v1.3:free`. Un verdict par paire « modèle de décision / LLM » | Idem |
 | Golden set | À créer : `domains/droit-consommation/golden/<famille>/v1`, synthétique et seedé | Idem, autre famille |
 | Répétitions | k à trancher. L'API ne documente ni `temperature` ni `seed` : la dispersion se mesure, elle ne se suppose pas | Idem |
@@ -263,7 +270,13 @@ Le split `dev` sert à mettre au point les variantes, le split `test` à les jug
    - **les logprobs du token de réponse :** c'est le plus proche des probabilités d'un modèle de décision, mais tous les fournisseurs ne les exposent pas ;
    - **une confiance déclarée :** la plus simple, mais sa calibration n'est pas vérifiée ici ;
    - **l'accord sur k échantillons :** robuste, mais k fois plus cher.
-6. **R212-3 et R212-4.** Les coder dans l'oracle, ou exclure du générateur les cas de services financiers et de modification de prix.
+6. **R212-3 et R212-4.** Tranché le 2026-11-20 :
+   - R212-4, al. 3 et 4 sont codés dans l'oracle ;
+   - R212-3 et R212-4, al. 1 et 2, qui portent sur la finance, sortent du générateur ;
+   - l'entrée comprend une fiche du contrat ;
+   - un préavis d'au moins un mois vaut délai raisonnable.
+
+   Voir [Décisions étudiées](#décisions-étudiées).
 7. **Métrique principale de l'étape 2.** Couverture à 98 % (et quelle cible), ou AURC.
 8. **Plus petit écart qui compte, k, n_dev, n_test, budget N.** Pour chaque étape.
 9. **Familles de Holm.** Deux étapes et plusieurs paires de modèles : dire d'avance quelles comparaisons forment une famille.
@@ -290,6 +303,7 @@ Limites connues dès le cadrage, à compléter après les runs :
 - **Étape 1 : des règles écrites une fois.** Une lecture erronée du texte, commune aux règles et à la table de cas relue, ne serait attrapée par personne. Elle ne biaiserait pas le delta, mais l'exactitude absolue ne vaut que pour les règles telles qu'elles sont écrites.
 - **Étape 1 : des dates fournies par l'oracle.** Le verdict porte sur la lecture des 25 faits fermés, pas sur une chaîne complète. En production, il faudrait aussi un extracteur de dates. Le coût et la latence mesurés n'incluent pas la lecture des dates.
 - **Étape 2 : « aucune » n'est pas « non abusive ».** Le critère général de L212-1 n'est pas jugé.
+- **Étape 2 : ni finance, ni préavis court.** Le générateur ne produit pas de clauses de services financiers, de produits indexés ou de devises (R212-3, R212-4, al. 1 et 2). Il ne produit pas non plus de préavis de moins d'un mois : la convention d'un mois pour « délai raisonnable » n'est pas mise à l'épreuve.
 - **Decider sur une version gratuite.** Trois conséquences :
   - **son coût n'est pas mesuré :** `usage.cost` vaut 0, et il n'existe pas de tarif payant de v1.3 pour le reconstituer ;
   - **sa latence peut ne pas représenter une version payante :** la priorité de service d'un endpoint gratuit n'est pas vérifiée ;
