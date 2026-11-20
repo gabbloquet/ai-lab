@@ -180,7 +180,7 @@ Le sens attendu et le plus petit écart qui compte sont à trancher pour chaque 
 
 | Élément | Étape 1 | Étape 2 |
 |---|---|---|
-| Baseline | Un LLM extrait les faits fermés en JSON (sortie structurée), les règles décident | Un LLM classe la clause et donne une confiance (forme à trancher) |
+| Baseline | Un LLM extrait les faits fermés en JSON (sortie structurée), les règles décident | Un LLM classe la clause en 10 tirages à T = 1. L'issue retenue est la plus votée, et sa confiance est sa part de votes |
 | Variante | Un modèle de décision répond aux faits fermés (`noul`, `choice`), les règles décident | Un modèle de décision répond à une question `choice` à trois issues |
 | Ce qui change | Le lecteur des faits fermés | Le modèle qui décide, et la source de la confiance |
 | Ce qui est fixé | Le cas, les faits datés, les règles, le texte des articles fourni | La clause, le texte des articles fourni |
@@ -190,7 +190,9 @@ Le sens attendu et le plus petit écart qui compte sont à trancher pour chaque 
 | Répétitions | k à trancher. L'API ne documente ni `temperature` ni `seed` : la dispersion se mesure, elle ne se suppose pas | Idem |
 | Implémentations | À trancher | Idem |
 
-**Faits sans objet.** Un fait sans objet pour le cas (par exemple le lieu de conclusion d'un contrat à distance) est une option `sans objet` de la question `choice`, ou une valeur vide du JSON. La forme exacte se fixe avec le schéma.
+**Faits sans objet.** Ils suivent le principe 3 du schéma, le même pour les deux bras :
+- un booléen sans objet vaut `false` ;
+- une énumération sans objet prend l'option `not_applicable`, par exemple pour le lieu de conclusion d'un contrat à distance.
 
 **Refus.** La doc OpenRouter demande de traiter un refus (`{"type": "refusal"}`), une réponse absente ou un type inattendu comme « non répondu ». Ici, une réponse non rendue compte comme une erreur à l'étape 1. À l'étape 2, elle compte comme une abstention. Elle est aussi comptée à part.
 
@@ -234,8 +236,13 @@ Le split `dev` sert à mettre au point les variantes, le split `test` à les jug
 
 ### Étape 2
 
-- **Métrique principale, qui porte le verdict (proposition) :** la couverture à exactitude cible. Le seuil de confiance est choisi sur le `dev`, comme le plus bas qui garde une exactitude ≥ 98 % sur les cas automatisés. Il est ensuite appliqué tel quel au `test`, et on y mesure la part des cas automatisés. L'exactitude obtenue sur le `test` est publiée à côté : si elle tombe sous la cible, on le dit. La cible de 98 % est à trancher.
-- **Alternative à trancher :** l'aire sous la courbe risque-couverture (AURC). Elle ne dépend d'aucun seuil, mais elle se lit moins facilement qu'une part de cas automatisés.
+- **Métrique principale, qui porte le verdict :** la couverture à exactitude cible (tranché le 2026-11-20).
+  - **Le seuil.** Sur le `dev`, on choisit pour chaque bras le seuil de confiance le plus bas qui garde au moins 98 % d'exactitude sur les cas automatisés. Il est ensuite appliqué tel quel au `test`.
+  - **Le verdict.** Il porte sur l'écart apparié de couverture sur le `test`, c'est-à-dire la part des cas automatisés, notée 0 ou 1 par cas.
+  - **La garde.** Un bras tient la cible si son exactitude sur les cas automatisés du `test` est d'au moins 98 %, jugée sur le point, sans IC : un IC demanderait des centaines de cas automatisés pour être informatif. Un bras qui ne tient pas la cible est signalé dans le verdict, à côté de son écart de couverture. Un gain de couverture obtenu en ratant la cible ne se lit pas comme un gain.
+- **Écartées :** l'AURC et une utilité qui pèse −49 par erreur automatisée.
+  - **L'AURC** se lit moins facilement qu'une part de cas automatisés. Elle souffrirait aussi des égalités nombreuses dans la part de votes du LLM, qui ne prend que 11 valeurs.
+  - **L'utilité** serait trop bruitée : sur 300 cas, une seule erreur coûte 0,16 point.
 - **Métriques secondaires :**
   - exactitude sans seuil ;
   - score de Brier et erreur de calibration (ECE) ;
@@ -266,10 +273,12 @@ Le split `dev` sert à mettre au point les variantes, le split `test` à les jug
    - **une seule écriture,** par Claude, en TDD, dans le domaine `droit-consommation`, à côté du générateur. C'est une fonction Python `decide(facts, dates, holidays) -> Decision` ;
    - **un contrôle par une table d'environ 30 cas** écrits depuis les articles, avec leurs faits et leur issue attendue. Claude la propose, le propriétaire la relit : c'est la lecture indépendante du texte. Elle couvre chaque chemin des règles au moins une fois : le champ, chaque point de départ, le report de L221-19, la prolongation, les 12 exclusions et l'ordre des « non » ;
    - **pourquoi une seule écriture suffit :** les règles calculent l'étiquette et décident dans les deux bras, donc une erreur juridique ne biaise pas le delta. Une règle qui ignorerait un fait par erreur rendrait sa mauvaise lecture invisible sur la métrique principale, mais pas sur l'exactitude par fait fermé, qui ne passe pas par les règles.
-5. **Confiance du LLM à l'étape 2.** Trois options :
-   - **les logprobs du token de réponse :** c'est le plus proche des probabilités d'un modèle de décision, mais tous les fournisseurs ne les exposent pas ;
-   - **une confiance déclarée :** la plus simple, mais sa calibration n'est pas vérifiée ici ;
-   - **l'accord sur k échantillons :** robuste, mais k fois plus cher.
+5. **Confiance du LLM à l'étape 2.** Tranché le 2026-11-20 : l'accord sur 10 tirages à T = 1.
+   - **La méthode :** l'issue retenue est la plus votée. La probabilité de chaque issue est sa part de votes, ce qui donne aussi le Brier et l'ECE.
+   - **Pourquoi T = 1 :** à cette température, la part de votes estime la distribution du modèle lui-même. Elle est alors comparable aux probabilités d'un modèle de décision.
+   - **Les logprobs sont exclus.** L'API Mistral directe les refuse pour les trois modèles : `HTTP 400 "Logprobs are not enabled for this model"` (code 3051), sur un appel de test par modèle le 2026-11-20.
+   - **La confiance déclarée est écartée.** Sa calibration n'est pas connue. Si les réponses se concentrent près de 100, aucun seuil ne sépare les bons cas des mauvais.
+   - **Une égalité de votes** se départage par l'ordre `noire`, `grise`, `aucune`. Une égalité donne une part de votes de 0,5 au plus, sous tout seuil plausible : elle ne joue que sur l'exactitude sans seuil.
 6. **R212-3 et R212-4.** Tranché le 2026-11-20 :
    - R212-4, al. 3 et 4 sont codés dans l'oracle ;
    - R212-3 et R212-4, al. 1 et 2, qui portent sur la finance, sortent du générateur ;
@@ -277,7 +286,7 @@ Le split `dev` sert à mettre au point les variantes, le split `test` à les jug
    - un préavis d'au moins un mois vaut délai raisonnable.
 
    Voir [Décisions étudiées](#décisions-étudiées).
-7. **Métrique principale de l'étape 2.** Couverture à 98 % (et quelle cible), ou AURC.
+7. **Métrique principale de l'étape 2.** Tranché le 2026-11-20 : la couverture à 98 % d'exactitude, avec un seuil choisi sur le `dev` et une garde jugée sur le point. Voir [Mesures](#mesures). Choisir le seuil demande assez de cas sur le `dev` : avec 150 cas, une cible de 98 % ne tolère que 3 erreurs. C'est une contrainte pour n_dev (point 8).
 8. **Plus petit écart qui compte, k, n_dev, n_test, budget N.** Pour chaque étape.
 9. **Familles de Holm.** Deux étapes et plusieurs paires de modèles : dire d'avance quelles comparaisons forment une famille.
 10. **Langage et client de l'API Decisions.** Le client fait partie du développement d'API, qui s'écrit ensemble.
@@ -308,6 +317,8 @@ Limites connues dès le cadrage, à compléter après les runs :
   - **son coût n'est pas mesuré :** `usage.cost` vaut 0, et il n'existe pas de tarif payant de v1.3 pour le reconstituer ;
   - **sa latence peut ne pas représenter une version payante :** la priorité de service d'un endpoint gratuit n'est pas vérifiée ;
   - **ses quotas étalent les runs :** OpenRouter limite les modèles `:free` à 20 requêtes par minute, et à 1 000 par jour à partir de 10 $ de crédits achetés, 50 en dessous ([limites](https://openrouter.ai/docs/api/reference/limits), vérifié le 2026-11-19).
+- **Étape 2 : un budget de calcul inégal.** Le LLM reçoit 10 appels par cas, le modèle de décision un seul. Le coût et la latence publiés le montrent.
+- **Étape 2 : une confiance grossière pour le LLM.** Sur 10 tirages, la part de votes ne prend que des multiples de 0,1. Le seuil du LLM se choisit donc parmi peu de valeurs, alors que celui du modèle de décision est continu.
 - **Une asymétrie de facturation.** Les modèles de décision ne facturent que l'entrée, ou presque ; les LLM facturent entrée et sortie.
 - **Le français des modèles de décision : non vérifié** au 2026-11-19. L'index AA ne couvre que l'anglais.
 - **La taille de contexte : vérifiée le 2026-11-19** (`context_length` de l'API des modèles). Elle va de 8 192 tokens (`jaredpalmer/kev-4b`) à 1 050 000 (`openai/gpt-6-luna-decisions`). Elle est de 262 144 pour Jev 1.14 et pour Decider v1.2. La taille des articles fournis, en tokens, n'est pas encore mesurée.
