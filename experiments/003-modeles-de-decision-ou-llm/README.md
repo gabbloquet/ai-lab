@@ -56,7 +56,7 @@ Le calcul du délai est fait par les règles, pas par un modèle. Le calendrier 
 **Schéma des faits** (fixé le 2026-11-19). Il s'écrit en quatre blocs, dans l'ordre où les règles s'en servent : le champ, le point de départ et le calcul du délai, la prolongation, les exclusions. Il est commun aux deux bras et suit quatre principes (tranchés le 2026-11-19) :
 
 1. **Des faits élémentaires.** Un fait décrit ce qui s'est passé, jamais une conclusion juridique (« hors établissement », « exclu ») : c'est aux règles de la tirer.
-2. **Chaque fait fermé se pose en question de l'API.** Un booléen devient une question `noul`, une énumération une question `choice`. Les dates et les durées passent par l'extracteur commun.
+2. **Chaque fait fermé se pose en question de l'API.** Un booléen devient une question `noul`, une énumération une question `choice`. Les dates ne sont lues par aucun des deux bras : elles viennent de l'oracle.
 3. **Les faits sans objet.**
    - Un booléen est toujours posé, avec la consigne « faux si sans objet ». Les règles ne le lisent que sous sa condition.
    - Une énumération qui peut être sans objet a une option `not_applicable`.
@@ -82,11 +82,11 @@ Le calcul du délai est fait par les règles, pas par un modèle. Le calendrier 
 | Fait | Type | Valeurs et sens | Article |
 |---|---|---|---|
 | `delivery_pattern` | `choice` | `single` : un seul envoi. `multiple_separate` : plusieurs biens livrés séparément, ou un bien en lots ou en pièces livrés de façon échelonnée. `regular_supply` : livraison régulière de biens pendant une période définie. `not_applicable` : pas de bien | L221-18, al. 3 et 4 |
-| `conclusion_date` | date, extracteur commun | Jour de la conclusion du contrat | L221-18, 1° |
-| `receipt_dates` | liste de dates, extracteur commun | Les réceptions, par le consommateur ou par un tiers qu'il a désigné, autre que le transporteur | L221-18, 2° |
-| `withdrawal_date` | date, extracteur commun | La date D, à laquelle le consommateur veut se rétracter | — |
+| `conclusion_date` | date, fournie par l'oracle | Jour de la conclusion du contrat | L221-18, 1° |
+| `receipt_dates` | liste de dates, fournie par l'oracle | Les réceptions, par le consommateur ou par un tiers qu'il a désigné, autre que le transporteur | L221-18, 2° |
+| `withdrawal_date` | date, fournie par l'oracle | La date D, à laquelle le consommateur veut se rétracter | — |
 
-- **Des dates sans ambiguïté.** Les deux bras reçoivent les mêmes dates : un piège sur une date mesurerait l'extracteur, pas le levier. Le générateur rédige donc les dates clairement, et les cas difficiles portent sur les faits fermés. L'exactitude de l'extracteur est publiée en métrique secondaire.
+- **Des dates sans ambiguïté.** Les dates viennent de l'oracle : un piège sur une date ne mesurerait rien. Le générateur rédige donc les dates clairement, pour que le cas reste lisible, et les cas difficiles portent sur les faits fermés.
 - **Demande faite avant le début du délai.** Le générateur en produit seulement pour un bien vendu hors établissement : L221-18, 2° permet alors de se rétracter dès la conclusion, et la règle donne `oui`. Il n'en produit pas pour les autres contrats, parce que le texte ne le tranche pas.
 - **Le calendrier.** C'est une entrée des règles. Il contient les onze fêtes légales de L3133-1 du Code du travail, en métropole, pour les années couvertes par les dates générées. La liste est figée dans le domaine, sans bibliothèque. Le texte de L3133-1 est à vérifier sur Légifrance avant de coder la liste. Les jours « chômés » qui ne sont ni un samedi, ni un dimanche, ni un jour férié ne sont pas traités.
 
@@ -95,7 +95,7 @@ Le calcul du délai est fait par les règles, pas par un modèle. Le calendrier 
 | Fait | Type | Valeurs et sens | Article |
 |---|---|---|---|
 | `withdrawal_info_before_conclusion` | `noul` | Avant la conclusion, le professionnel a donné les conditions, le délai et les modalités de la rétractation, ainsi que le formulaire type | L221-20, al. 1 ; L221-5, 7° |
-| `withdrawal_info_late_date` | date, extracteur commun | Si les informations sont arrivées plus tard : le jour où le consommateur les a reçues. Vide sinon | L221-20, al. 2 |
+| `withdrawal_info_late_date` | date, fournie par l'oracle | Si les informations sont arrivées plus tard : le jour où le consommateur les a reçues. Vide sinon | L221-20, al. 2 |
 
 - **Des informations complètes ou absentes.** Une information partielle, par exemple sans formulaire type, demanderait de juger si elle a été donnée « dans les conditions prévues ». Le générateur n'en produit pas.
 - **Pas d'information tardive pendant le délai initial.** L221-20, al. 2 ne vise que l'information reçue pendant la prolongation. Le générateur ne produit pas d'information reçue en retard mais avant la fin du délai initial.
@@ -107,8 +107,8 @@ Le calcul du délai est fait par les règles, pas par un modèle. Le calendrier 
 
 | Fait | Type | Valeurs et sens | Article (L221-28) |
 |---|---|---|---|
-| `service_fully_performed_date` | date, extracteur commun | Jour où le service a été entièrement exécuté. Vide sinon | 1° |
-| `performance_start_date` | date, extracteur commun | Début de la fourniture du contenu numérique. Vide sinon | 13° |
+| `service_fully_performed_date` | date, fournie par l'oracle | Jour où le service a été entièrement exécuté. Vide sinon | 1° |
+| `performance_start_date` | date, fournie par l'oracle | Début de la fourniture du contenu numérique. Vide sinon | 13° |
 | `payment_obligation` | `noul` | Le contrat oblige le consommateur à payer | 1° et 13° |
 | `prior_express_consent` | `noul` | Le consommateur a donné son accord préalable et exprès pour que l'exécution commence avant la fin du délai | 1° et 13° a |
 | `loss_acknowledged` | `noul` | Il a reconnu qu'il perdrait son droit de rétractation | 1° et 13° b |
@@ -138,9 +138,13 @@ Le calcul du délai est fait par les règles, pas par un modèle. Le calendrier 
 
 **Ordre des « non ».** Quand plusieurs s'appliquent, le premier dans cet ordre l'emporte (tranché le 2026-11-19) : `non : hors champ`, puis `non : exclusion`, puis `non : délai expiré`. Le champ conditionne l'existence du droit. Une exclusion empêche de l'exercer, quel que soit le délai.
 
-**Bilan du schéma.** Il compte 25 faits fermés (6 + 1 + 1 + 17), posés en un seul appel au modèle de décision, et 6 dates pour l'extracteur commun.
+**Bilan du schéma.** Il compte 25 faits fermés (6 + 1 + 1 + 17), posés en un seul appel au modèle de décision, et 6 dates fournies par l'oracle.
 
-**Les dates sont communes aux deux bras (tranché le 2026-11-19).** L'API Decisions ne rend que des probabilités, des choix, des scores et des zones d'image : elle ne sait pas rendre une date. Les faits datés viennent donc d'un même extracteur, partagé par la baseline et la variante. Seuls les faits fermés (booléens, énumérations) changent de lecteur. Le levier est ainsi isolé, au prix d'une limite : la variante n'élimine pas tout appel LLM. Qui extrait les dates reste à trancher.
+**Les dates viennent de l'oracle (tranché le 2026-11-19 et le 2026-11-20).** L'API Decisions ne rend que des probabilités, des choix, des scores et des zones d'image : elle ne sait pas rendre une date. Le générateur connaît les vraies dates, puisqu'il les a tirées, et les règles les reçoivent directement. Aucun des deux bras ne les lit : la baseline et la variante ne lisent que les 25 faits fermés. Le levier est ainsi isolé, et aucune erreur de date ne vient bruiter les deux bras. La contrepartie : le verdict porte sur la lecture des faits fermés, pas sur une chaîne complète.
+
+Deux options ont été écartées :
+- **un extracteur LLM partagé :** une date fausse rendrait la décision fausse dans les deux bras, ce qui dilue l'écart sans rien dire du levier ;
+- **le LLM de chaque paire :** les dates du bras « modèle de décision » changeraient d'une paire à l'autre.
 
 ### Étape 2 — « Cette clause relève-t-elle de la liste noire, de la liste grise, ou d'aucune des deux ? »
 
@@ -250,8 +254,11 @@ Le split `dev` sert à mettre au point les variantes, le split `test` à les jug
 
    Source : 44 modèles de décision listés par `GET /api/v1/models?output_modalities=decisions` au 2026-11-19.
 2. **Schéma des faits de l'étape 1, et son périmètre d'articles.** Tranché le 2026-11-19 : voir [Décisions étudiées](#décisions-étudiées). Le JSON Schema viendra avec la spec de notation.
-3. **Qui extrait les faits datés à l'étape 1.** Le LLM de la baseline lui-même, ou un extracteur distinct.
-4. **Règles de l'étape 1.** Elles servent aux deux bras et calculent l'étiquette : une erreur juridique ne biaise donc pas le delta, mais elle peut rendre invisible une erreur de lecture sur un fait que la règle ignore. Proposition : une seule écriture, dans le générateur (Claude, en TDD), contrôlée par des cas écrits à la main depuis les articles.
+3. **Qui extrait les faits datés à l'étape 1.** Tranché le 2026-11-20 : personne, les dates viennent de l'oracle. Voir [Décisions étudiées](#décisions-étudiées).
+4. **Règles de l'étape 1.** Tranché le 2026-11-20 :
+   - **une seule écriture,** par Claude, en TDD, dans le domaine `droit-consommation`, à côté du générateur. C'est une fonction Python `decide(facts, dates, holidays) -> Decision` ;
+   - **un contrôle par une table d'environ 30 cas** écrits depuis les articles, avec leurs faits et leur issue attendue. Claude la propose, le propriétaire la relit : c'est la lecture indépendante du texte. Elle couvre chaque chemin des règles au moins une fois : le champ, chaque point de départ, le report de L221-19, la prolongation, les 12 exclusions et l'ordre des « non » ;
+   - **pourquoi une seule écriture suffit :** les règles calculent l'étiquette et décident dans les deux bras, donc une erreur juridique ne biaise pas le delta. Une règle qui ignorerait un fait par erreur rendrait sa mauvaise lecture invisible sur la métrique principale, mais pas sur l'exactitude par fait fermé, qui ne passe pas par les règles.
 5. **Confiance du LLM à l'étape 2.** Trois options :
    - **les logprobs du token de réponse :** c'est le plus proche des probabilités d'un modèle de décision, mais tous les fournisseurs ne les exposent pas ;
    - **une confiance déclarée :** la plus simple, mais sa calibration n'est pas vérifiée ici ;
@@ -280,7 +287,8 @@ Limites connues dès le cadrage, à compléter après les runs :
 - **Étape 1 : un système organisé supposé.** Tous les contrats à distance sont conclus dans un système organisé de vente à distance. Un contrat conclu par un simple échange de messages, hors de tout système organisé, n'est pas couvert : le classer demanderait un jugement.
 - **Étape 1 : un calendrier de métropole.** Il ne contient ni les jours fériés propres à l'Alsace-Moselle, ni ceux de l'outre-mer. Un jour chômé qui n'est ni un samedi, ni un dimanche, ni un jour férié de la liste n'est pas traité.
 - **Étape 1 : une prolongation simplifiée.** Pas d'information partielle, pas d'information tardive reçue pendant le délai initial, et des dates D loin des échéances prolongées. Le calcul exact de ces échéances n'est donc pas mis à l'épreuve.
-- **Étape 1 : des dates communes.** Le modèle de décision ne lit pas les dates. La variante garde donc un extracteur pour elles, et son coût est celui d'un pipeline mixte.
+- **Étape 1 : des règles écrites une fois.** Une lecture erronée du texte, commune aux règles et à la table de cas relue, ne serait attrapée par personne. Elle ne biaiserait pas le delta, mais l'exactitude absolue ne vaut que pour les règles telles qu'elles sont écrites.
+- **Étape 1 : des dates fournies par l'oracle.** Le verdict porte sur la lecture des 25 faits fermés, pas sur une chaîne complète. En production, il faudrait aussi un extracteur de dates. Le coût et la latence mesurés n'incluent pas la lecture des dates.
 - **Étape 2 : « aucune » n'est pas « non abusive ».** Le critère général de L212-1 n'est pas jugé.
 - **Decider sur une version gratuite.** Trois conséquences :
   - **son coût n'est pas mesuré :** `usage.cost` vaut 0, et il n'existe pas de tarif payant de v1.3 pour le reconstituer ;
