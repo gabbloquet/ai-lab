@@ -310,7 +310,12 @@ Le split `dev` sert à mettre au point les variantes, le split `test` à les jug
 
    Voir [Protocole](#protocole).
 9. **Familles de Holm.** Tranché le 2026-11-20 : une famille par étape, avec m = 4 comparaisons, ou 6 si Ministral 14B entre. Une famille par LLM gonflerait le risque de faux positif sur la réponse de l'étape. Une famille pour toute l'expérience serait trop stricte, puisque les deux étapes posent deux questions.
-10. **Langage et client de l'API Decisions.** Le client fait partie du développement d'API, qui s'écrit ensemble.
+10. **Langage et client de l'API Decisions.** Tranché le 2026-11-20 :
+    - **Tout en Python,** dans le paquet `exp003-decision` du workspace uv.
+      - Le bras LLM passe par `pydantic-ai-slim[mistral]` et l'API Mistral directe, comme dans la 002.
+      - Le client Decisions est écrit sur `httpx`, avec une authentification Bearer par `OPENROUTER_API_KEY`.
+      - Le nom `exp003-rag` est déjà pris par un paquet gelé de la 002, hérité d'une ancienne numérotation. On ne le renomme pas, puisque des rapports publiés citent ce code.
+    - **Les scorers des deux nouvelles specs sont délégués à Claude,** en TDD, avec une revue à la fin. Il y a un scorer JUnit et un scorer DeepEval par famille, qui passent les mêmes vecteurs de conformance.
 
 ## Résultats
 
