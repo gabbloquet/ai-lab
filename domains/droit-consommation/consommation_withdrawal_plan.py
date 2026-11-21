@@ -85,7 +85,7 @@ GOODS_WITH_SERVICE = (
     "un téléviseur livré et fixé au mur",
 )
 MULTIPLE_GOODS = (
-    "trois meubles d'une même commande, livrés séparément",
+    "deux meubles d'une même commande, livrés séparément",
     "un ordinateur et son écran, livrés en deux colis",
     "une bibliothèque livrée en plusieurs lots",
 )

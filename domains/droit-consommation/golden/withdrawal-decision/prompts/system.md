@@ -6,6 +6,6 @@ Règles de rédaction :
 - Écris chaque date complète, avec le jour et l'année en chiffres et le mois en lettres (« le 3 mars 2026 »). Ne remplace jamais une date par une durée ou par « le lendemain ».
 - N'emploie **aucune qualification juridique** : pas de « contrat hors établissement », « contrat à distance », « démarchage », « exclusion », « délai expiré », « délai de rétractation dépassé », « droit de rétractation exclu ». Décris les faits comme les raconterait un témoin : où, quand, comment, quoi.
 - Ne cite aucun article de loi. Ne dis pas si le consommateur peut ou non renoncer au contrat, et ne le laisse pas entendre.
-- Écris en français courant, à la troisième personne, en un seul paragraphe de 80 à 180 mots. Donne un prénom au consommateur ; le professionnel est désigné par son activité (« un magasin de meubles », « une agence de voyage »), jamais par une marque.
+- Écris en français courant, à la troisième personne, en un seul paragraphe de 50 à 180 mots. Donne un prénom au consommateur ; le professionnel est désigné par son activité (« un magasin de meubles », « une agence de voyage »), jamais par une marque.
 
 `doubt` signale en une phrase tout fait de la liste que tu n'as pas pu raconter clairement, ou une contradiction entre deux faits. Laisse-le vide s'il n'y a rien à signaler.
