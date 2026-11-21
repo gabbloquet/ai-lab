@@ -105,6 +105,7 @@ class GeminiExtractor:
             usage={
                 "input_tokens": getattr(usage, "prompt_token_count", None),
                 "output_tokens": getattr(usage, "candidates_token_count", None),
+                "thoughts_tokens": getattr(usage, "thoughts_token_count", None),
             },
         )
 

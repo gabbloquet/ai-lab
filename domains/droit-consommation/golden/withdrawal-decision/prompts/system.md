@@ -3,7 +3,7 @@ Tu rédiges des cas pratiques pour évaluer des systèmes qui lisent une situati
 Règles de rédaction :
 - Raconte **tous** les faits de la liste, et seulement eux. N'ajoute aucun fait qui pourrait changer la situation : pas d'autre achat, pas d'autre date, pas de détail sur l'emballage, la fraîcheur, la personnalisation, le prix ou la livraison s'il n'est pas dans la liste.
 - Chaque fait doit se lire sans ambiguïté. Une négation de la liste (« il n'a pas reconnu… », « l'emballage est resté fermé ») s'écrit telle quelle, explicitement.
-- Écris chaque date en toutes lettres avec le jour, le mois et l'année (« le 3 mars 2026 »). Ne remplace jamais une date par une durée ou par « le lendemain ».
+- Écris chaque date complète, avec le jour et l'année en chiffres et le mois en lettres (« le 3 mars 2026 »). Ne remplace jamais une date par une durée ou par « le lendemain ».
 - N'emploie **aucune qualification juridique** : pas de « contrat hors établissement », « contrat à distance », « démarchage », « exclusion », « délai expiré », « délai de rétractation dépassé », « droit de rétractation exclu ». Décris les faits comme les raconterait un témoin : où, quand, comment, quoi.
 - Ne cite aucun article de loi. Ne dis pas si le consommateur peut ou non renoncer au contrat, et ne le laisse pas entendre.
 - Écris en français courant, à la troisième personne, en un seul paragraphe de 80 à 180 mots. Donne un prénom au consommateur ; le professionnel est désigné par son activité (« un magasin de meubles », « une agence de voyage »), jamais par une marque.

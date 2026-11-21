@@ -145,6 +145,13 @@ def _nature_statements(p: CasePlan) -> list[str]:
         out.append("Le prix suit le cours d'un marché financier, que le vendeur ne contrôle pas.")
     if f.price_fluctuation == PriceFluctuation.OTHER_MARKET:
         out.append("Le prix suit les cours d'un marché, que le vendeur ne contrôle pas.")
+    if f.hygiene_sealed:
+        out.append(
+            "Le bien est livré scellé pour des raisons d'hygiène : une fois ouvert, il ne peut "
+            "plus être renvoyé."
+        )
+    if f.sealed_media_or_software:
+        out.append("Le bien est livré sous scellé.")
     if f.hygiene_sealed or f.sealed_media_or_software:
         out.append(
             "Après la livraison, le consommateur a ouvert l'emballage scellé."

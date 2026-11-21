@@ -129,3 +129,18 @@ def test_dated_service_gets_a_service_date_after_the_request() -> None:
     service_day = p.dates.withdrawal_date + SERVICE_DATE_GAP
     assert service_day > p.dates.withdrawal_date
     assert f"doit être fourni {french_date(service_day)}" in text
+
+
+def test_sealed_goods_state_why_they_cannot_be_sent_back() -> None:
+    hygiene = next(p for p in PLANS if p.facts.hygiene_sealed)
+    media = next(p for p in PLANS if p.facts.sealed_media_or_software)
+
+    assert "pour des raisons d'hygiène" in "\n".join(fact_statements(hygiene))
+    assert "livré sous scellé" in "\n".join(fact_statements(media))
+
+
+def test_system_prompt_asks_for_dates_in_digits() -> None:
+    from consommation_withdrawal_draft import SYSTEM_PROMPT_PATH
+
+    prompt = SYSTEM_PROMPT_PATH.read_text(encoding="utf-8")
+    assert "le jour et l'année en chiffres" in prompt
