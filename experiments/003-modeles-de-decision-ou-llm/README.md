@@ -88,7 +88,7 @@ Le calcul du délai est fait par les règles, pas par un modèle. Le calendrier 
 
 - **Des dates sans ambiguïté.** Les dates viennent de l'oracle : un piège sur une date ne mesurerait rien. Le générateur rédige donc les dates clairement, pour que le cas reste lisible, et les cas difficiles portent sur les faits fermés.
 - **Demande faite avant le début du délai.** Le générateur en produit seulement pour un bien vendu hors établissement : L221-18, 2° permet alors de se rétracter dès la conclusion, et la règle donne `oui`. Il n'en produit pas pour les autres contrats, parce que le texte ne le tranche pas.
-- **Le calendrier.** C'est une entrée des règles. Il contient les onze fêtes légales de L3133-1 du Code du travail, en métropole, pour les années couvertes par les dates générées. La liste est figée dans le domaine, sans bibliothèque. Le texte de L3133-1 est à vérifier sur Légifrance avant de coder la liste. Les jours « chômés » qui ne sont ni un samedi, ni un dimanche, ni un jour férié ne sont pas traités.
+- **Le calendrier.** C'est une entrée des règles. Il contient les onze fêtes légales de L3133-1 du Code du travail, en métropole, pour les années couvertes par les dates générées. Le domaine la calcule, sans bibliothèque (`domains/droit-consommation/consommation_holidays.py`). Pâques est calculé par l'algorithme de Meeus, et ses dates sont vérifiées avec `dateutil`, indépendant de l'algorithme. Le texte de L3133-1 a été vérifié sur Légifrance le 2026-11-21 (version en vigueur depuis le 10/08/2016). Les jours « chômés » qui ne sont ni un samedi, ni un dimanche, ni un jour férié ne sont pas traités.
 
 **Bloc 3 — La prolongation** (tranché le 2026-11-19)
 
@@ -286,7 +286,12 @@ Le split `dev` sert à mettre au point les variantes, le split `test` à les jug
 3. **Qui extrait les faits datés à l'étape 1.** Tranché le 2026-11-20 : personne, les dates viennent de l'oracle. Voir [Décisions étudiées](#décisions-étudiées).
 4. **Règles de l'étape 1.** Tranché le 2026-11-20 :
    - **une seule écriture,** par Claude, en TDD, dans le domaine `droit-consommation`, à côté du générateur. C'est une fonction Python `decide(facts, dates, holidays) -> Decision` ;
-   - **un contrôle par une table d'environ 30 cas** écrits depuis les articles, avec leurs faits et leur issue attendue. Claude la propose, le propriétaire la relit : c'est la lecture indépendante du texte. Elle couvre chaque chemin des règles au moins une fois : le champ, chaque point de départ, le report de L221-19, la prolongation, les 12 exclusions et l'ordre des « non » ;
+   - **un contrôle par une table de 42 cas** écrits depuis les articles, avec leurs faits et leur issue attendue ([`retractation-cas-a-la-main.md`](../../domains/droit-consommation/retractation-cas-a-la-main.md)). Claude l'a proposée, le propriétaire l'a validée sans correction le 2026-11-21 : c'est la lecture indépendante du texte. Elle couvre chaque chemin des règles au moins une fois : le champ, chaque point de départ, le report de L221-19, la prolongation, les 12 exclusions et l'ordre des « non » ;
+   - **des conventions pour une fonction totale.** Les faits lus par un modèle peuvent être incohérents. Pour les cas que le texte ne tranche pas, une convention donne l'issue. Chacune est écrite et testée dans `consommation_withdrawal_rules.py`, et le golden set n'en produit pas :
+     - un bien pas encore reçu, hors d'un contrat hors établissement, donne `yes` ;
+     - une information tardive reçue pendant le délai initial ne prolonge rien ;
+     - le report de L221-19, 3° s'applique aussi aux échéances prolongées ;
+     - une exécution (1°, 13°) compte si elle a lieu au plus tard le jour D et avant la fin du délai. Le golden set évite l'égalité ;
    - **pourquoi une seule écriture suffit :** les règles calculent l'étiquette et décident dans les deux bras, donc une erreur juridique ne biaise pas le delta. Une règle qui ignorerait un fait par erreur rendrait sa mauvaise lecture invisible sur la métrique principale, mais pas sur l'exactitude par fait fermé, qui ne passe pas par les règles.
 5. **Confiance du LLM à l'étape 2.** Tranché le 2026-11-20 : l'accord sur 10 tirages à T = 1.
    - **La méthode :** l'issue retenue est la plus votée. La probabilité de chaque issue est sa part de votes, ce qui donne aussi le Brier et l'ECE.
