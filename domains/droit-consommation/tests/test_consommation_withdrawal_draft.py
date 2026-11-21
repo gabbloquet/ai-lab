@@ -2,15 +2,16 @@ import json
 from datetime import date
 from pathlib import Path
 
+import pytest
 from consommation_withdrawal_draft import (
     CASE_SCHEMA,
     SERVICE_DATE_GAP,
-    WriterResult,
-    draft_case,
+    export_requests,
     fact_statements,
     french_date,
+    import_texts,
     render_request,
-    run_drafts,
+    session_draft,
 )
 from consommation_withdrawal_plan import plan_cases
 from consommation_withdrawal_rules import ContractObject
@@ -82,44 +83,37 @@ def test_request_carries_system_prompt_statements_and_schema() -> None:
     assert p.outcome.value not in user  # le rédacteur ne voit pas l'issue
 
 
-class FakeWriter:
-    def __init__(self) -> None:
-        self.calls = 0
+def test_export_gives_one_request_per_case_without_the_outcome() -> None:
+    rows = export_requests(PLANS[:5], "Consignes.")
 
-    def write(self, system: str, user: str, schema: dict) -> WriterResult:
-        self.calls += 1
-        text = json.dumps({"case_text": "Texte.", "doubt": ""})
-        return WriterResult("fake-model", "end_turn", text, {"input_tokens": 1, "output_tokens": 1})
+    assert [r["case_id"] for r in rows] == [p.case_id for p in PLANS[:5]]
+    for row, p in zip(rows, PLANS[:5], strict=True):
+        assert row["request"] == render_request(p, "Consignes.")[1]
 
 
-def test_draft_records_provenance_and_output() -> None:
-    p = PLANS[0]
-    draft = draft_case(p, FakeWriter(), "Consignes.")
+def test_session_draft_records_provenance() -> None:
+    draft = session_draft(PLANS[0], "Texte.", "", "Consignes.")
 
-    assert draft["case_id"] == p.case_id
+    assert draft["case_id"] == PLANS[0].case_id
     assert draft["output"] == {"case_text": "Texte.", "doubt": ""}
-    assert draft["model"] == "fake-model"
+    assert draft["model"] == "claude-opus-5-5"
+    assert "session" in draft["harness"]
     assert len(draft["prompt_sha256"]) == 64
 
 
-def test_refusal_keeps_no_output() -> None:
-    class Refusing(FakeWriter):
-        def write(self, system: str, user: str, schema: dict) -> WriterResult:
-            return WriterResult("fake-model", "refusal", "", {})
-
-    assert draft_case(PLANS[0], Refusing(), "Consignes.")["output"] is None
-
-
-def test_run_drafts_never_rewrites_an_existing_draft(tmp_path: Path) -> None:
-    writer = FakeWriter()
-    plans = PLANS[:3]
-
-    assert run_drafts(plans, writer, tmp_path, "Consignes.", workers=1) == [
-        p.case_id for p in plans
+def test_import_never_rewrites_and_rejects_unknown_cases(tmp_path: Path) -> None:
+    texts = tmp_path / "texts.jsonl"
+    rows = [
+        {"case_id": p.case_id, "case_text": f"Texte {p.case_id}.", "doubt": ""} for p in PLANS[:3]
     ]
-    assert run_drafts(plans, writer, tmp_path, "Consignes.", workers=1) == []
-    assert writer.calls == 3
-    assert (tmp_path / f"{plans[0].case_id}.json").exists()
+    texts.write_text("".join(json.dumps(r) + "\n" for r in rows))
+    drafts = tmp_path / "drafts"
+
+    assert import_texts(PLANS, texts, drafts, "Consignes.") == [p.case_id for p in PLANS[:3]]
+    assert import_texts(PLANS, texts, drafts, "Consignes.") == []
+    texts.write_text(json.dumps({"case_id": "Z9999", "case_text": "x", "doubt": ""}) + "\n")
+    with pytest.raises(ValueError):
+        import_texts(PLANS, texts, drafts, "Consignes.")
 
 
 def test_dated_service_gets_a_service_date_after_the_request() -> None:

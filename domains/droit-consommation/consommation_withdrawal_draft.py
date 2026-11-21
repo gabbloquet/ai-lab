@@ -1,15 +1,16 @@
-"""Fait rédiger par un LLM le texte de chaque cas d'un plan de rétractation (003, étape 1).
+"""Rédaction du texte de chaque cas d'un plan de rétractation (003, étape 1).
 
-Le rédacteur reçoit la liste des faits à raconter, jamais l'issue. Chaque brouillon est enregistré
-tel quel dans `drafts/<version>/<cas>.json`, avec le modèle qui l'a écrit et l'empreinte du prompt.
-Un cas déjà rédigé n'est jamais redemandé.
+Le rédacteur reçoit la liste des faits à raconter, jamais l'issue. Les textes sont rédigés dans la
+session Claude Code (Claude Opus 5.5), sans appel d'API : `export` écrit les requêtes, puis
+`import` enregistre chaque texte dans `drafts/<version>/<split>/<cas>.json`, avec le modèle,
+l'empreinte du prompt système et la requête. Un cas déjà rédigé n'est jamais réécrit.
 
-Rédacteur : Claude Opus 5.5, un autre fournisseur que les modèles évalués (Mistral, TypeSafe,
-Perplexity). Pas de modèle de repli en cas de refus, comme pour rag-qa : un brouillon écrit par un
-autre modèle changerait la provenance du golden set. Un refus est enregistré sans texte.
+Le rédacteur n'est d'aucune famille évaluée par la 003 (Mistral, TypeSafe, Perplexity).
 
-    uv run --env-file .env python domains/droit-consommation/consommation_withdrawal_draft.py \\
-        --split dev --n 150 --seed <graine>
+    uv run python domains/droit-consommation/consommation_withdrawal_draft.py export \
+        --split dev --n 150 --seed 2026
+    uv run python domains/droit-consommation/consommation_withdrawal_draft.py import \
+        --split dev --n 150 --seed 2026 --texts <textes.jsonl>
 """
 
 from __future__ import annotations
@@ -17,13 +18,9 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
-import sys
 from collections.abc import Sequence
-from concurrent.futures import ThreadPoolExecutor
-from dataclasses import dataclass
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
-from typing import Protocol
 
 from consommation_withdrawal_plan import CasePlan, plan_cases
 from consommation_withdrawal_rules import (
@@ -37,8 +34,7 @@ GOLDEN_DIR = DOMAIN_DIR / "golden" / "withdrawal-decision"
 SYSTEM_PROMPT_PATH = GOLDEN_DIR / "prompts" / "system.md"
 
 WRITER_MODEL = "claude-opus-5-5"
-WRITER_EFFORT = "medium"
-MAX_TOKENS = 16000
+WRITER_HARNESS = "Claude Code, rédigé dans la session"
 
 CASE_SCHEMA: dict = {
     "type": "object",
@@ -201,119 +197,77 @@ def render_request(p: CasePlan, system: str) -> tuple[str, str, dict]:
     return system, user, CASE_SCHEMA
 
 
-# --- Rédacteur ------------------------------------------------------------------------------
+# --- Rédaction dans la session ---------------------------------------------------------------
 
 
-@dataclass(frozen=True)
-class WriterResult:
-    model: str
-    stop_reason: str | None
-    text: str
-    usage: dict
+def export_requests(plans: Sequence[CasePlan], system: str) -> list[dict]:
+    """Une requête par cas : la liste des faits à raconter, à rédiger dans la session."""
+    return [{"case_id": p.case_id, "request": render_request(p, system)[1]} for p in plans]
 
 
-class Writer(Protocol):
-    def write(self, system: str, user: str, schema: dict) -> WriterResult: ...
-
-
-class AnthropicWriter:
-    """Claude, en sortie structurée (JSON Schema)."""
-
-    def __init__(self) -> None:
-        import anthropic  # importé ici : les tests n'en ont pas besoin
-
-        self._client = anthropic.Anthropic()
-
-    def write(self, system: str, user: str, schema: dict) -> WriterResult:
-        response = self._client.messages.create(
-            model=WRITER_MODEL,
-            max_tokens=MAX_TOKENS,
-            system=system,
-            messages=[{"role": "user", "content": user}],
-            output_config={
-                "effort": WRITER_EFFORT,
-                "format": {"type": "json_schema", "schema": schema},
-            },
-        )
-        text = next((block.text for block in response.content if block.type == "text"), "")
-        return WriterResult(
-            model=response.model,
-            stop_reason=response.stop_reason,
-            text=text,
-            usage={
-                "input_tokens": response.usage.input_tokens,
-                "output_tokens": response.usage.output_tokens,
-            },
-        )
-
-
-def draft_case(p: CasePlan, writer: Writer, system: str) -> dict:
-    system, user, schema = render_request(p, system)
-    result = writer.write(system, user, schema)
-    output = None
-    if result.stop_reason != "refusal":
-        try:
-            output = json.loads(result.text)
-        except json.JSONDecodeError:
-            output = None
+def session_draft(p: CasePlan, case_text: str, doubt: str, system: str) -> dict:
+    """Le brouillon d'un cas rédigé dans la session Claude Code, avec sa provenance."""
     return {
         "case_id": p.case_id,
-        "model_requested": WRITER_MODEL,
-        "model": result.model,
-        "effort": WRITER_EFFORT,
+        "model": WRITER_MODEL,
+        "harness": WRITER_HARNESS,
         "prompt_sha256": hashlib.sha256(system.encode()).hexdigest(),
         "created_at": datetime.now(UTC).isoformat(timespec="seconds"),
-        "stop_reason": result.stop_reason,
-        "usage": result.usage,
-        "request": user,
-        "output": output,
-        "raw_text": result.text,
+        "request": render_request(p, system)[1],
+        "output": {"case_text": case_text, "doubt": doubt},
     }
 
 
-def _write_atomically(path: Path, content: str) -> None:
-    tmp = path.with_suffix(".tmp")
-    tmp.write_text(content, encoding="utf-8")
-    tmp.replace(path)
-
-
-def run_drafts(
-    plans: Sequence[CasePlan], writer: Writer, drafts_dir: Path, system: str, *, workers: int = 4
+def import_texts(
+    plans: Sequence[CasePlan], texts_path: Path, drafts_dir: Path, system: str
 ) -> list[str]:
-    """Rédige les cas sans brouillon ; renvoie ceux écrits, dans l'ordre du plan. Un appel qui
-    échoue n'écrit rien : le cas sera retenté au prochain run."""
+    """Enregistre les textes rédigés (JSONL : case_id, case_text, doubt) comme brouillons.
+    Un cas qui a déjà un brouillon n'est pas réécrit ; un cas hors du plan lève ValueError."""
+    by_id = {p.case_id: p for p in plans}
     drafts_dir.mkdir(parents=True, exist_ok=True)
-    pending = [p for p in plans if not (drafts_dir / f"{p.case_id}.json").exists()]
-
-    def one(p: CasePlan) -> str | None:
-        try:
-            draft = draft_case(p, writer, system)
-        except Exception as error:  # noqa: BLE001 - un cas raté ne doit pas arrêter les autres
-            print(f"{p.case_id} : échec de l'appel ({error})", file=sys.stderr)
-            return None
-        _write_atomically(
-            drafts_dir / f"{p.case_id}.json", json.dumps(draft, ensure_ascii=False, indent=2)
-        )
-        return p.case_id
-
-    with ThreadPoolExecutor(max_workers=workers) as pool:
-        written = list(pool.map(one, pending))
-    return [case_id for case_id in written if case_id is not None]
+    written = []
+    for line in texts_path.read_text(encoding="utf-8").splitlines():
+        if not line.strip():
+            continue
+        row = json.loads(line)
+        if row["case_id"] not in by_id:
+            raise ValueError(f"cas hors du plan : {row['case_id']}")
+        path = drafts_dir / f"{row['case_id']}.json"
+        if path.exists():
+            continue
+        draft = session_draft(by_id[row["case_id"]], row["case_text"], row.get("doubt", ""), system)
+        tmp = path.with_suffix(".tmp")
+        tmp.write_text(json.dumps(draft, ensure_ascii=False, indent=2), encoding="utf-8")
+        tmp.replace(path)
+        written.append(row["case_id"])
+    return written
 
 
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("command", choices=("export", "import"))
     parser.add_argument("--split", required=True, choices=("dev", "test"))
     parser.add_argument("--n", type=int, required=True)
     parser.add_argument("--seed", type=int, required=True)
     parser.add_argument("--version", default="v1")
-    parser.add_argument("--workers", type=int, default=4)
+    parser.add_argument("--texts", type=Path, help="import : le JSONL des textes rédigés")
     args = parser.parse_args(argv)
 
     plans = plan_cases(args.n, args.seed)
     system = SYSTEM_PROMPT_PATH.read_text(encoding="utf-8").strip()
+    if args.command == "export":
+        path = GOLDEN_DIR / "requests" / args.version / f"{args.split}.jsonl"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        rows = export_requests(plans, system)
+        path.write_text(
+            "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), encoding="utf-8"
+        )
+        print(f"{len(rows)} requêtes écrites dans {path}")
+        return
+    if args.texts is None:
+        parser.error("import demande --texts")
     drafts_dir = GOLDEN_DIR / "drafts" / args.version / args.split
-    written = run_drafts(plans, AnthropicWriter(), drafts_dir, system, workers=args.workers)
+    written = import_texts(plans, args.texts, drafts_dir, system)
     print(f"{len(written)} brouillons écrits dans {drafts_dir}")
 
 
