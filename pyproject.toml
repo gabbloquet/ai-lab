@@ -6,6 +6,9 @@ requires-python = ">=3.13"
 dependencies = [
     # Rédacteur du golden set rag-qa (domains/droit-consommation) ; déjà tiré par Pydantic AI.
     "anthropic==2.4.0",
+    # Contrôle du golden set withdrawal-decision (extraction inverse par Gemini) ; déjà tiré par
+    # Pydantic AI.
+    "google-genai==2.34.0",
     "ailab-evals",
     # Pré-étude de la 005 : le reclassement local tourne dans le workspace.
     "ailab-rag[rerank-local]",

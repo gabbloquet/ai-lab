@@ -42,6 +42,7 @@ dependencies = [
     { name = "exp004-rag" },
     { name = "exp005-rag" },
     { name = "exp006-rag" },
+    { name = "google-genai" },
 ]
 
 [package.dev-dependencies]
@@ -67,6 +68,7 @@ requires-dist = [
     { name = "exp004-rag", editable = "experiments/002-leviers-rag/leviers/3-top-k-20/python" },
     { name = "exp005-rag", editable = "experiments/002-leviers-rag/leviers/4-reclassement/python" },
     { name = "exp006-rag", editable = "experiments/002-leviers-rag/leviers/5-consigne-abstention/python" },
+    { name = "google-genai", specifier = "==2.34.0" },
 ]
 
 [package.metadata.requires-dev]
