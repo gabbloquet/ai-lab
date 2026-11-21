@@ -600,6 +600,17 @@ def _family_sequence(n: int, rng: random.Random) -> list[str]:
     return sequence
 
 
+PAYMENT_OBJECTS = frozenset({ContractObject.SERVICE, ContractObject.DIGITAL_CONTENT})
+
+
+def _without_sans_objet_payment(draw: _Draw) -> _Draw:
+    """Principe 3 : le paiement n'est lu que pour un service ou un contenu numérique (1°, 13°) ;
+    sans objet ailleurs, il vaut faux."""
+    if draw.facts.contract_object in PAYMENT_OBJECTS:
+        return draw
+    return replace(draw, facts=replace(draw.facts, payment_obligation=False))
+
+
 def plan_cases(n: int, seed: int) -> list[CasePlan]:
     rng = random.Random(seed)
     sampler = _Sampler(rng)
@@ -611,6 +622,7 @@ def plan_cases(n: int, seed: int) -> list[CasePlan]:
             rank[family] = rank.get(family, 0) + 1
         else:
             draw = _SIMPLE[family](sampler)
+        draw = _without_sans_objet_payment(draw)
         outcome = decide(draw.facts, draw.dates, HOLIDAYS).outcome
         if outcome != draw.intended:
             raise AssertionError(f"W{i:04d} ({family}) : visé {draw.intended}, règles {outcome}")

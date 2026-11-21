@@ -49,3 +49,10 @@ def test_mismatched_facts_lists_differing_fields_in_schema_order() -> None:
     assert mismatched_facts(expected, facts_from_json(read)) == ["conclusion_mode", "perishable"]
     assert mismatched_facts(expected, expected) == []
     assert list(asdict(expected)) == [f.name for f in fields(ClosedFacts)]
+
+
+def test_solicitation_elsewhere_follows_l221_1_2b() -> None:
+    # Vrai seulement si le contrat est conclu ailleurs que là où la sollicitation a eu lieu.
+    description = FACT_DESCRIPTIONS["solicited_elsewhere_just_before"]
+    assert "dans les locaux du professionnel ou à distance" in description
+    assert "chez lui" not in description

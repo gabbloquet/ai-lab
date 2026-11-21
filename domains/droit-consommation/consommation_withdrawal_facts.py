@@ -23,9 +23,10 @@ FACT_DESCRIPTIONS: dict[str, str] = {
     "not_applicable si le contrat a été conclu à distance.",
     "after_phone_solicitation": "Vrai si le professionnel a appelé le consommateur et que le "
     "contrat a été conclu à la suite de cet appel. Faux sinon.",
-    "solicited_elsewhere_just_before": "Vrai si, juste avant de conclure, le consommateur a été "
-    "sollicité personnellement par le professionnel, en sa présence, hors des locaux du "
-    "professionnel (dans la rue, sur un salon, chez lui). Faux sinon.",
+    "solicited_elsewhere_just_before": "Vrai si le contrat a été conclu dans les locaux du "
+    "professionnel ou à distance, juste après que le consommateur a été sollicité "
+    "personnellement par le professionnel, en sa présence, dans un autre lieu (la rue, un "
+    "salon). Faux sinon, et faux si le contrat est conclu là où la sollicitation a eu lieu.",
     "during_sales_excursion": "Vrai si le contrat a été conclu pendant une excursion organisée "
     "par le professionnel pour vendre. Faux sinon.",
     "contract_object": "goods : un ou des biens. service : une prestation de service. "
