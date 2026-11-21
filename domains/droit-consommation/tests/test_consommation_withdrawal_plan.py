@@ -123,8 +123,8 @@ def test_each_plan_names_what_is_sold_and_how(plans: list[CasePlan]) -> None:
         assert p.item and p.channel, p.case_id
 
 
-def test_payment_obligation_is_false_when_sans_objet(plans: list[CasePlan]) -> None:
-    # Principe 3 : le paiement n'est lu que pour un service ou un contenu numérique (1°, 13°).
+def test_payment_obligation_is_true_for_every_paid_purchase(plans: list[CasePlan]) -> None:
+    # Un achat de bien ou un contrat d'énergie est payant : le paiement n'est jamais sans objet.
     for p in plans:
         if p.facts.contract_object not in {ContractObject.SERVICE, ContractObject.DIGITAL_CONTENT}:
-            assert not p.facts.payment_obligation, p.case_id
+            assert p.facts.payment_obligation, p.case_id

@@ -56,3 +56,9 @@ def test_solicitation_elsewhere_follows_l221_1_2b() -> None:
     description = FACT_DESCRIPTIONS["solicited_elsewhere_just_before"]
     assert "dans les locaux du professionnel ou à distance" in description
     assert "chez lui" not in description
+
+
+def test_payment_description_says_a_purchase_is_paid() -> None:
+    description = FACT_DESCRIPTIONS["payment_obligation"]
+    assert "comme pour tout achat" in description
+    assert "Faux seulement si le texte dit qu'il ne paie rien" in description

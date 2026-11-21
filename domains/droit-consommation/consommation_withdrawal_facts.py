@@ -40,8 +40,9 @@ FACT_DESCRIPTIONS: dict[str, str] = {
     "withdrawal_info_before_conclusion": "Vrai si, avant la conclusion, le professionnel a "
     "donné les informations sur la possibilité de renoncer au contrat (conditions, délai, "
     "modalités, formulaire type). Faux s'il ne les a pas données à ce moment-là.",
-    "payment_obligation": "Vrai si le contrat oblige le consommateur à payer. Faux s'il ne paie "
-    "rien.",
+    "payment_obligation": "Vrai si le consommateur paie un prix, ou s'engage à le payer, comme "
+    "pour tout achat ou abonnement payant, même si le texte ne le dit pas. Faux seulement si le "
+    "texte dit qu'il ne paie rien.",
     "prior_express_consent": "Vrai si le consommateur a demandé expressément, avant la "
     "conclusion, que l'exécution commence avant la fin des quatorze jours. Faux sinon, ou sans "
     "objet.",
