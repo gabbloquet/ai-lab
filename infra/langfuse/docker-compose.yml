@@ -11,7 +11,7 @@
 services:
   langfuse-worker:
     image: docker.langfuse.com/langfuse/langfuse-worker:4.74.0
-    restart: always
+    restart: unless-stopped
     depends_on: &langfuse-depends-on
       postgres:
         condition: service_healthy
@@ -121,7 +121,7 @@ services:
 
   langfuse-web:
     image: docker.langfuse.com/langfuse/langfuse:4.74.0
-    restart: always
+    restart: unless-stopped
     depends_on: *langfuse-depends-on
     ports:
       - 127.0.0.1:3000:3000
@@ -151,7 +151,7 @@ services:
 
   clickhouse:
     image: docker.io/clickhouse/clickhouse-server:26.3.62.3
-    restart: always
+    restart: unless-stopped
     user: "101:101"
     environment:
       CLICKHOUSE_DB: default
@@ -172,7 +172,7 @@ services:
 
   minio:
     image: cgr.dev/chainguard/minio
-    restart: always
+    restart: unless-stopped
     entrypoint: sh
     # create the 'langfuse' bucket before starting the service
     command: -c 'mkdir -p /data/langfuse && minio server --address ":9000" --console-address ":9001" /data'
@@ -193,7 +193,7 @@ services:
 
   redis:
     image: docker.io/redis:7
-    restart: always
+    restart: unless-stopped
     # CHANGEME: row below to secure redis password
     command: >
       --requirepass ${REDIS_AUTH:-myredissecret}
@@ -210,7 +210,7 @@ services:
 
   postgres:
     image: docker.io/postgres:${POSTGRES_VERSION:-17}
-    restart: always
+    restart: unless-stopped
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres"]
       interval: 3s
