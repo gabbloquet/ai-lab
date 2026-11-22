@@ -62,3 +62,8 @@ def test_payment_description_says_a_purchase_is_paid() -> None:
     description = FACT_DESCRIPTIONS["payment_obligation"]
     assert "comme pour tout achat" in description
     assert "Faux seulement si le texte dit qu'il ne paie rien" in description
+
+
+def test_service_category_is_not_applicable_for_goods_with_a_service() -> None:
+    description = FACT_DESCRIPTIONS["service_category"]
+    assert "même avec un service associé" in description

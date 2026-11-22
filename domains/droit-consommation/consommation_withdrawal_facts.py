@@ -76,7 +76,8 @@ FACT_DESCRIPTIONS: dict[str, str] = {
     "service_category": "Pour un service : accommodation (hébergement autre que résidentiel : "
     "hôtel, gîte), goods_transport (transport de biens, déménagement), car_rental (location de "
     "voiture), catering (restauration, traiteur), leisure (loisirs : concert, activité), other "
-    "(tout autre service). not_applicable si ce n'est pas un service.",
+    "(tout autre service). not_applicable si le contrat porte sur un bien, même avec un "
+    "service associé (livraison, installation), ou sur de l'énergie ou un contenu numérique.",
     "fixed_date_or_period": "Vrai si le service doit être fourni à une date ou pendant une "
     "période fixée à l'avance. Faux sinon, ou sans objet.",
 }
