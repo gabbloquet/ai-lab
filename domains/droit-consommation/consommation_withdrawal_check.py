@@ -227,6 +227,17 @@ def render_review(
     return "\n".join(blocks)
 
 
+def review_chunks(plans: Sequence[CasePlan], parts: int) -> list[list[CasePlan]]:
+    """Découpe les cas en `parts` fichiers de relecture de tailles voisines, dans l'ordre."""
+    size, extra = divmod(len(plans), parts)
+    chunks, start = [], 0
+    for i in range(parts):
+        end = start + size + (1 if i < extra else 0)
+        chunks.append(list(plans[start:end]))
+        start = end
+    return chunks
+
+
 def load_verdicts(path: Path) -> dict[str, dict]:
     """Les verdicts du relecteur, par cas. Une ligne mal formée lève ValueError."""
     verdicts: dict[str, dict] = {}
@@ -247,6 +258,7 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--seed", type=int, required=True)
     parser.add_argument("--version", default="v1")
     parser.add_argument("--workers", type=int, default=4)
+    parser.add_argument("--review-parts", type=int, default=1)
     args = parser.parse_args(argv)
 
     plans = plan_cases(args.n, args.seed)
@@ -257,11 +269,17 @@ def main(argv: list[str] | None = None) -> None:
 
     drafts = {p.stem: _read_json(p) for p in drafts_dir.glob("*.json")}
     checks = {p.stem: _read_json(p) for p in checks_dir.glob("*.json")}
-    review_path = GOLDEN_DIR / "review" / args.version / f"{args.split}.md"
-    review_path.parent.mkdir(parents=True, exist_ok=True)
-    review_path.write_text(render_review(plans, drafts, checks), encoding="utf-8")
+    review_dir = GOLDEN_DIR / "review" / args.version
+    review_dir.mkdir(parents=True, exist_ok=True)
+    chunks = review_chunks(plans, args.review_parts)
+    for i, chunk in enumerate(chunks, 1):
+        name = f"{args.split}.md" if len(chunks) == 1 else f"{args.split}-{i}.md"
+        (review_dir / name).write_text(render_review(chunk, drafts, checks), encoding="utf-8")
     flagged = sum(1 for c in checks.values() if c.get("mismatches") or c.get("banned_terms"))
-    print(f"Relecture : {review_path} ({flagged} cas signalés sur {len(checks)})")
+    print(
+        f"Relecture : {len(chunks)} fichier(s) dans {review_dir} ({flagged} cas signalés sur "
+        f"{len(checks)})"
+    )
 
 
 if __name__ == "__main__":

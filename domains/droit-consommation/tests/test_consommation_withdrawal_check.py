@@ -123,3 +123,12 @@ def test_load_verdicts(tmp_path: Path) -> None:
     with pytest.raises(ValueError):
         path.write_text('{"case_id": "W0000", "verdict": "peut-être", "reason": ""}\n')
         load_verdicts(path)
+
+
+def test_review_chunks_split_plans_in_order() -> None:
+    from consommation_withdrawal_check import review_chunks
+
+    chunks = review_chunks(PLANS[:7], 3)
+
+    assert [len(c) for c in chunks] == [3, 2, 2]
+    assert [p for c in chunks for p in c] == PLANS[:7]
