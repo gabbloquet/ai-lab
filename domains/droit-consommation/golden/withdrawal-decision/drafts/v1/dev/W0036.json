@@ -1,0 +1,12 @@
+{
+  "case_id": "W0036",
+  "model": "claude-opus-5-5",
+  "harness": "Claude Code, rédigé dans la session",
+  "prompt_sha256": "5ac9229cea3853357e4ba04a824b2e819f0976c6e4a3f93ab1f7523d1cd5a25b",
+  "created_at": "2026-11-21T18:10:30+00:00",
+  "request": "Faits à raconter, tous et seulement eux :\n\n- Ce qui est vendu : un jeu vidéo dématérialisé.\n- Comment le contrat a été conclu : commande en ligne, le 8 mars 2026.\n- Le consommateur n'a encore ni téléchargé ni utilisé le contenu.\n- Le contrat est payant.\n- Avant la conclusion, le professionnel a remis les informations sur la possibilité de renoncer au contrat : conditions, délai, modalités et formulaire type.\n- Le consommateur écrit au professionnel le 16 avril 2026 pour renoncer au contrat.",
+  "output": {
+    "case_text": "Le 8 mars 2026, Ethan achète un jeu vidéo dématérialisé sur le site d'un éditeur de jeux. Le contrat est payant. Avant de valider, il reçoit les informations sur la possibilité de renoncer au contrat : conditions, délai, modalités et formulaire type. Ethan n'a encore ni téléchargé ni lancé le jeu. Le 16 avril 2026, il écrit à l'éditeur pour renoncer au contrat.",
+    "doubt": ""
+  }
+}

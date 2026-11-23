@@ -1,0 +1,12 @@
+{
+  "case_id": "W0052",
+  "model": "claude-opus-5-5",
+  "harness": "Claude Code, rédigé dans la session",
+  "prompt_sha256": "5ac9229cea3853357e4ba04a824b2e819f0976c6e4a3f93ab1f7523d1cd5a25b",
+  "created_at": "2026-11-21T18:10:30+00:00",
+  "request": "Faits à raconter, tous et seulement eux :\n\n- Ce qui est vendu : du fioul livré dans la cuve.\n- Comment le contrat a été conclu : acheté en boutique, sans démarchage, le 4 septembre 2026.\n- Le consommateur a reçu la livraison le 14 septembre 2026.\n- Après la livraison, le produit a été mélangé au reste, sans pouvoir l'en séparer.\n- Avant la conclusion, le professionnel a remis les informations sur la possibilité de renoncer au contrat : conditions, délai, modalités et formulaire type.\n- Le consommateur écrit au professionnel le 19 septembre 2026 pour renoncer au contrat.",
+  "output": {
+    "case_text": "Le 4 septembre 2026, Gilles se rend de lui-même à l'agence d'un fournisseur de fioul, sans avoir été sollicité ni appelé par personne, et y commande du fioul domestique. Avant qu'il ne signe, l'employé lui remet les informations sur la possibilité de renoncer au contrat : conditions, délai, modalités et formulaire type. Le fioul est livré le 14 septembre 2026 et versé dans la cuve de Gilles, où il se mélange au reste du fioul, sans pouvoir en être séparé. Le 19 septembre 2026, Gilles écrit au fournisseur pour renoncer au contrat.",
+    "doubt": ""
+  }
+}

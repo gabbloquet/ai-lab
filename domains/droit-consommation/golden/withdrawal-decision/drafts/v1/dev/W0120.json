@@ -1,0 +1,12 @@
+{
+  "case_id": "W0120",
+  "model": "claude-opus-5-5",
+  "harness": "Claude Code, rédigé dans la session",
+  "prompt_sha256": "5ac9229cea3853357e4ba04a824b2e819f0976c6e4a3f93ab1f7523d1cd5a25b",
+  "created_at": "2026-11-21T18:10:30+00:00",
+  "request": "Faits à raconter, tous et seulement eux :\n\n- Ce qui est vendu : un grille-pain.\n- Comment le contrat a été conclu : vente au domicile du consommateur, le 25 novembre 2026.\n- Le consommateur a reçu la livraison le 30 novembre 2026.\n- À la conclusion, le professionnel n'a remis aucune information sur la possibilité de renoncer au contrat.\n- Le consommateur écrit au professionnel le 21 décembre 2027 pour renoncer au contrat.",
+  "output": {
+    "case_text": "Le 25 novembre 2026, un vendeur d'un magasin d'électroménager vient chez Huguette et lui vend, à son domicile, un grille-pain. Le vendeur ne lui donne aucune information sur la possibilité de renoncer au contrat, et elle n'en recevra jamais par la suite. Le grille-pain lui est livré le 30 novembre 2026. Le 21 décembre 2027, Huguette écrit au magasin pour renoncer au contrat.",
+    "doubt": ""
+  }
+}
