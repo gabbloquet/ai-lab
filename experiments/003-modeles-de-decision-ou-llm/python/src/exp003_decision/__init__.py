@@ -7,6 +7,6 @@ modules simples hors paquet : on les rend importables ici.
 import sys
 from pathlib import Path
 
-DOMAIN_DIR = Path(__file__).resolve().parents[4] / "domains" / "droit-consommation"
+DOMAIN_DIR = Path(__file__).resolve().parents[5] / "domains" / "droit-consommation"
 if str(DOMAIN_DIR) not in sys.path:
     sys.path.insert(0, str(DOMAIN_DIR))
