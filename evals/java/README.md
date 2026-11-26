@@ -31,3 +31,7 @@ Les entrées sont des `JsonNode` (items du golden set, exécutions canoniques), 
 ```
 
 Unicode (vérifié le 2026-10-29) : ICU4J 78.3 suit Unicode 17.0, le `unicodedata` de Python 3.13.14 suit Unicode 15.1. Les deux peuvent diverger sur des caractères ajoutés entre ces versions ; aucun n'apparaît dans les données du laboratoire (non vérifié au-delà des vecteurs).
+
+## `withdrawal-decision` v1
+
+`WithdrawalDecisionScorer.score(item, execution)` rend les métriques du § 4 sous forme de `Map` aux noms de la spec. L'égalité de deux faits est celle des `JsonNode`, stricte sur le type. La comparaison et Holm reprennent `ragqa.PairedStatistics`, comme la spec reprend rag-qa v2.

@@ -59,3 +59,7 @@ uv run pytest evals
 - `ailab_evals.rag_qa_v2_metric.RagQaV2Metric` : la métrique DeepEval qui l'enveloppe, sur le modèle de `RagQaMetric`.
 
 Les exécutions doivent suivre `evals/spec/rag-qa/v2/execution.schema.json`.
+
+## `withdrawal-decision` v1
+
+`ailab_evals.withdrawal_decision` note la lecture des 25 faits fermés d'un cas de rétractation, et l'issue que les règles du domaine en tirent (SPEC.md § 4). Le scorer ne recalcule pas l'issue : le harnais la fournit dans l'exécution. La comparaison et Holm sont ceux de `rag_qa_v2`, réexportés. `WithdrawalDecisionMetric` l'enveloppe pour DeepEval. Les exécutions doivent suivre `evals/spec/withdrawal-decision/v1/execution.schema.json`.

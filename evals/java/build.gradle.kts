@@ -40,4 +40,8 @@ tasks.processTestResources {
         include("conformance.jsonl")
         into("rag-qa/v2")
     }
+    from(rootProject.file("evals/spec/withdrawal-decision/v1")) {
+        include("conformance.jsonl", "execution.schema.json")
+        into("withdrawal-decision/v1")
+    }
 }

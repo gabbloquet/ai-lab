@@ -2,7 +2,7 @@
 
 > **Statut :** cadrage (proposition du 2026-11-19 : le protocole n'est pas figé, aucun run)
 > **Domaines :** [`droit-consommation`](../../domains/droit-consommation/README.md)
-> **Spec de notation :** à créer (une famille par étape, noms à trancher)
+> **Spec de notation :** étape 1 : [`withdrawal-decision/v1`](../../evals/spec/withdrawal-decision/v1/SPEC.md) (brouillon) ; étape 2 : à créer
 
 Les sections Question, Hypothèse, Protocole, Discipline d'itération et Mesures s'écrivent **avant** le premier run. Résultats, Verdict et Limites se remplissent après.
 
