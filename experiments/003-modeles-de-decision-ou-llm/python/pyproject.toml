@@ -7,6 +7,8 @@ dependencies = [
     "ailab-evals",
     # Client de l'API Decisions d'OpenRouter : aucun SDK ne la couvre (alpha).
     "httpx==0.28.1",
+    # Traces et scores des runs, comme dans la 002.
+    "langfuse==5.1.0",
     # Bras LLM : sortie structurée avec Mistral, comme dans la 002.
     "pydantic-ai-slim[mistral]==2.65.0",
 ]

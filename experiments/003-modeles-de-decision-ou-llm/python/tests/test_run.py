@@ -2,6 +2,7 @@ import asyncio
 import json
 from pathlib import Path
 
+import pytest
 from consommation_withdrawal_facts import facts_to_json
 from consommation_withdrawal_plan import plan_cases
 from jsonschema import Draft202012Validator
@@ -58,7 +59,7 @@ class EchoReader:
 
 
 def test_execution_is_canonical_and_outcome_comes_from_the_rules() -> None:
-    execution = asyncio.run(execute(ITEMS[0], EchoReader(), "llm", "m", 0, cost_usd=None))
+    execution = asyncio.run(execute(ITEMS[0], EchoReader(), "llm", "m", 0, day="2026-11-26"))
 
     VALIDATOR.validate(execution)
     assert execution["outcome"] == ITEMS[0]["expected"]["outcome"]
@@ -66,7 +67,7 @@ def test_execution_is_canonical_and_outcome_comes_from_the_rules() -> None:
 
 def test_missing_fact_gives_no_outcome() -> None:
     execution = asyncio.run(
-        execute(ITEMS[0], EchoReader("perishable"), "llm", "m", 0, cost_usd=None)
+        execute(ITEMS[0], EchoReader("perishable"), "llm", "m", 0, day="2026-11-26")
     )
 
     VALIDATOR.validate(execution)
@@ -106,3 +107,22 @@ def test_decision_reader_retries_after_a_rate_limit_and_reads_answers() -> None:
     assert reading.facts["perishable"] is True
     assert reading.facts["conclusion_mode"] is None
     assert reader.last_cost_usd == 0.0
+
+
+def test_llm_cost_comes_from_the_dated_price_table() -> None:
+    execution = asyncio.run(
+        execute(ITEMS[0], EchoReader(), "llm", "mistral-small-2603", 0, day="2026-11-26")
+    )
+
+    assert execution["cost_usd"] == pytest.approx((10 * 0.15 + 5 * 0.60) / 1_000_000)
+
+
+def test_flush_with_deadline_gives_up_on_a_stuck_flush() -> None:
+    import threading
+
+    from exp003_decision.run import flush_with_deadline
+
+    release = threading.Event()
+    assert flush_with_deadline(lambda: None, seconds=1.0) is True
+    assert flush_with_deadline(lambda: release.wait(5), seconds=0.05) is False
+    release.set()

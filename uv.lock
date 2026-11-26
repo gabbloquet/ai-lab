@@ -1050,6 +1050,7 @@ source = { editable = "experiments/003-modeles-de-decision-ou-llm/python" }
 dependencies = [
     { name = "ailab-evals" },
     { name = "httpx" },
+    { name = "langfuse" },
     { name = "pydantic-ai-slim", extra = ["mistral"] },
 ]
 
@@ -1057,6 +1058,7 @@ dependencies = [
 requires-dist = [
     { name = "ailab-evals", editable = "evals/python" },
     { name = "httpx", specifier = "==0.28.1" },
+    { name = "langfuse", specifier = "==5.1.0" },
     { name = "pydantic-ai-slim", extras = ["mistral"], specifier = "==2.65.0" },
 ]
 
