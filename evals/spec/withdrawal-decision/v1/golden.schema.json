@@ -1,0 +1,294 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "withdrawal-decision/v1/golden.schema.json",
+  "title": "Item du golden set withdrawal-decision v1",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^wd-(dev|test)-W\\d{4}$"
+    },
+    "split": {
+      "enum": [
+        "dev",
+        "test"
+      ]
+    },
+    "family": {
+      "type": "string"
+    },
+    "exclusion": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "case_text": {
+      "type": "string",
+      "minLength": 1
+    },
+    "facts": {
+      "type": "object",
+      "properties": {
+        "conclusion_mode": {
+          "type": "string",
+          "enum": [
+            "remote",
+            "in_person"
+          ],
+          "description": "remote : le contrat a été conclu sans que le professionnel et le consommateur soient physiquement ensemble, uniquement par internet, téléphone ou courrier. in_person : les deux étaient présents au moment de conclure."
+        },
+        "conclusion_place": {
+          "type": "string",
+          "enum": [
+            "professional_premises",
+            "elsewhere",
+            "not_applicable"
+          ],
+          "description": "Pour un contrat conclu en présence des deux parties : professional_premises si c'est dans le lieu où le professionnel exerce d'habitude (magasin, agence), elsewhere sinon (domicile, lieu de travail, rue, excursion). not_applicable si le contrat a été conclu à distance."
+        },
+        "after_phone_solicitation": {
+          "type": "boolean",
+          "description": "Vrai si le professionnel a appelé le consommateur et que le contrat a été conclu à la suite de cet appel. Faux sinon."
+        },
+        "solicited_elsewhere_just_before": {
+          "type": "boolean",
+          "description": "Vrai si le contrat a été conclu dans les locaux du professionnel ou à distance, juste après que le consommateur a été sollicité personnellement par le professionnel, en sa présence, dans un autre lieu (la rue, un salon). Faux sinon, et faux si le contrat est conclu là où la sollicitation a eu lieu."
+        },
+        "during_sales_excursion": {
+          "type": "boolean",
+          "description": "Vrai si le contrat a été conclu pendant une excursion organisée par le professionnel pour vendre. Faux sinon."
+        },
+        "contract_object": {
+          "type": "string",
+          "enum": [
+            "goods",
+            "service",
+            "goods_with_service",
+            "utility",
+            "digital_content"
+          ],
+          "description": "goods : un ou des biens. service : une prestation de service. goods_with_service : un bien avec un service associé (livraison et installation, par exemple). utility : eau, gaz ou électricité non conditionnés, ou chauffage urbain. digital_content : un contenu numérique sans support matériel (téléchargement, accès en ligne)."
+        },
+        "delivery_pattern": {
+          "type": "string",
+          "enum": [
+            "single",
+            "multiple_separate",
+            "regular_supply",
+            "not_applicable"
+          ],
+          "description": "Pour un bien : single si tout arrive en un envoi, multiple_separate si plusieurs biens ou lots d'une même commande sont livrés séparément, regular_supply si des biens sont livrés régulièrement pendant une période. not_applicable si ce n'est pas un bien."
+        },
+        "withdrawal_info_before_conclusion": {
+          "type": "boolean",
+          "description": "Vrai si, avant la conclusion, le professionnel a donné les informations sur la possibilité de renoncer au contrat (conditions, délai, modalités, formulaire type). Faux s'il ne les a pas données à ce moment-là."
+        },
+        "payment_obligation": {
+          "type": "boolean",
+          "description": "Vrai si le consommateur paie un prix, ou s'engage à le payer, comme pour tout achat ou abonnement payant, même si le texte ne le dit pas. Faux seulement si le texte dit qu'il ne paie rien."
+        },
+        "prior_express_consent": {
+          "type": "boolean",
+          "description": "Vrai si le consommateur a demandé expressément, avant la conclusion, que l'exécution commence avant la fin des quatorze jours. Faux sinon, ou sans objet."
+        },
+        "loss_acknowledged": {
+          "type": "boolean",
+          "description": "Vrai si le consommateur a reconnu qu'il perdrait la possibilité de renoncer au contrat. Faux sinon, ou sans objet."
+        },
+        "consent_confirmation_provided": {
+          "type": "boolean",
+          "description": "Vrai si le professionnel a envoyé au consommateur une confirmation de son accord pour une exécution immédiate. Faux sinon, ou sans objet."
+        },
+        "price_fluctuation": {
+          "type": "string",
+          "enum": [
+            "none",
+            "financial_market",
+            "other_market"
+          ],
+          "description": "Le prix dépend de fluctuations que le professionnel ne contrôle pas : financial_market (cours d'un marché financier, de la bourse), other_market (cours d'un autre marché, par exemple celui du vin), none (prix fixe)."
+        },
+        "made_to_spec_or_personalized": {
+          "type": "boolean",
+          "description": "Vrai si le bien est fabriqué selon les spécifications du consommateur ou nettement personnalisé. Faux sinon, ou sans objet."
+        },
+        "perishable": {
+          "type": "boolean",
+          "description": "Vrai si le bien se détériore ou se périme rapidement (fleurs, produits frais). Faux sinon, ou sans objet."
+        },
+        "hygiene_sealed": {
+          "type": "boolean",
+          "description": "Vrai si le bien a été livré scellé et ne peut pas être renvoyé, une fois ouvert, pour des raisons d'hygiène ou de santé. Faux sinon, ou sans objet."
+        },
+        "sealed_media_or_software": {
+          "type": "boolean",
+          "description": "Vrai si le bien est un enregistrement audio ou vidéo, ou un logiciel, livré scellé. Faux sinon, ou sans objet."
+        },
+        "unsealed_by_consumer": {
+          "type": "boolean",
+          "description": "Vrai si le consommateur a ouvert le scellé du bien après la livraison. Faux sinon, ou sans objet."
+        },
+        "inseparably_mixed": {
+          "type": "boolean",
+          "description": "Vrai si, après la livraison, le bien a été mélangé à d'autres articles sans pouvoir en être séparé. Faux sinon, ou sans objet."
+        },
+        "alcoholic_beverage": {
+          "type": "boolean",
+          "description": "Vrai si le bien est une boisson alcoolisée. Faux sinon."
+        },
+        "delivery_deferred_over_30_days": {
+          "type": "boolean",
+          "description": "Vrai si la livraison est prévue plus de trente jours après la conclusion. Faux sinon, ou sans objet."
+        },
+        "press_publication": {
+          "type": "string",
+          "enum": [
+            "single_issue",
+            "subscription",
+            "not_applicable"
+          ],
+          "description": "single_issue : un journal, un périodique ou un magazine acheté au numéro. subscription : un abonnement à une telle publication. not_applicable : pas de presse."
+        },
+        "public_auction": {
+          "type": "boolean",
+          "description": "Vrai si le contrat a été conclu lors d'une vente aux enchères publique. Faux sinon."
+        },
+        "service_category": {
+          "type": "string",
+          "enum": [
+            "accommodation",
+            "goods_transport",
+            "car_rental",
+            "catering",
+            "leisure",
+            "other",
+            "not_applicable"
+          ],
+          "description": "Pour un service : accommodation (hébergement autre que résidentiel : hôtel, gîte), goods_transport (transport de biens, déménagement), car_rental (location de voiture), catering (restauration, traiteur), leisure (loisirs : concert, activité), other (tout autre service). not_applicable si le contrat porte sur un bien, même avec un service associé (livraison, installation), ou sur de l'énergie ou un contenu numérique."
+        },
+        "fixed_date_or_period": {
+          "type": "boolean",
+          "description": "Vrai si le service doit être fourni à une date ou pendant une période fixée à l'avance. Faux sinon, ou sans objet."
+        }
+      },
+      "required": [
+        "conclusion_mode",
+        "conclusion_place",
+        "after_phone_solicitation",
+        "solicited_elsewhere_just_before",
+        "during_sales_excursion",
+        "contract_object",
+        "delivery_pattern",
+        "withdrawal_info_before_conclusion",
+        "payment_obligation",
+        "prior_express_consent",
+        "loss_acknowledged",
+        "consent_confirmation_provided",
+        "price_fluctuation",
+        "made_to_spec_or_personalized",
+        "perishable",
+        "hygiene_sealed",
+        "sealed_media_or_software",
+        "unsealed_by_consumer",
+        "inseparably_mixed",
+        "alcoholic_beverage",
+        "delivery_deferred_over_30_days",
+        "press_publication",
+        "public_auction",
+        "service_category",
+        "fixed_date_or_period"
+      ],
+      "additionalProperties": false
+    },
+    "dates": {
+      "type": "object",
+      "properties": {
+        "conclusion_date": {
+          "type": "string",
+          "format": "date",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "receipt_dates": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          }
+        },
+        "withdrawal_date": {
+          "type": "string",
+          "format": "date",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "withdrawal_info_late_date": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "service_fully_performed_date": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "performance_start_date": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        }
+      },
+      "required": [
+        "conclusion_date",
+        "receipt_dates",
+        "withdrawal_date",
+        "withdrawal_info_late_date",
+        "service_fully_performed_date",
+        "performance_start_date"
+      ],
+      "additionalProperties": false
+    },
+    "expected": {
+      "type": "object",
+      "properties": {
+        "outcome": {
+          "enum": [
+            "yes",
+            "out_of_scope",
+            "excluded",
+            "expired"
+          ]
+        },
+        "deadline": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        }
+      },
+      "required": [
+        "outcome",
+        "deadline"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "id",
+    "split",
+    "family",
+    "exclusion",
+    "case_text",
+    "facts",
+    "dates",
+    "expected"
+  ],
+  "additionalProperties": false
+}

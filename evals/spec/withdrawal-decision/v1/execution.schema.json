@@ -1,0 +1,279 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "withdrawal-decision/v1/execution.schema.json",
+  "title": "Exécution observée, spec withdrawal-decision v1 (§ 3.2)",
+  "type": "object",
+  "properties": {
+    "item_id": {
+      "type": "string"
+    },
+    "variant": {
+      "type": "string"
+    },
+    "model": {
+      "type": "string"
+    },
+    "repeat": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "facts": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "conclusion_mode": {
+              "enum": [
+                "remote",
+                "in_person",
+                null
+              ]
+            },
+            "conclusion_place": {
+              "enum": [
+                "professional_premises",
+                "elsewhere",
+                "not_applicable",
+                null
+              ]
+            },
+            "after_phone_solicitation": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "solicited_elsewhere_just_before": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "during_sales_excursion": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "contract_object": {
+              "enum": [
+                "goods",
+                "service",
+                "goods_with_service",
+                "utility",
+                "digital_content",
+                null
+              ]
+            },
+            "delivery_pattern": {
+              "enum": [
+                "single",
+                "multiple_separate",
+                "regular_supply",
+                "not_applicable",
+                null
+              ]
+            },
+            "withdrawal_info_before_conclusion": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "payment_obligation": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "prior_express_consent": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "loss_acknowledged": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "consent_confirmation_provided": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "price_fluctuation": {
+              "enum": [
+                "none",
+                "financial_market",
+                "other_market",
+                null
+              ]
+            },
+            "made_to_spec_or_personalized": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "perishable": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "hygiene_sealed": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "sealed_media_or_software": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "unsealed_by_consumer": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "inseparably_mixed": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "alcoholic_beverage": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "delivery_deferred_over_30_days": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "press_publication": {
+              "enum": [
+                "single_issue",
+                "subscription",
+                "not_applicable",
+                null
+              ]
+            },
+            "public_auction": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "service_category": {
+              "enum": [
+                "accommodation",
+                "goods_transport",
+                "car_rental",
+                "catering",
+                "leisure",
+                "other",
+                "not_applicable",
+                null
+              ]
+            },
+            "fixed_date_or_period": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "conclusion_mode",
+            "conclusion_place",
+            "after_phone_solicitation",
+            "solicited_elsewhere_just_before",
+            "during_sales_excursion",
+            "contract_object",
+            "delivery_pattern",
+            "withdrawal_info_before_conclusion",
+            "payment_obligation",
+            "prior_express_consent",
+            "loss_acknowledged",
+            "consent_confirmation_provided",
+            "price_fluctuation",
+            "made_to_spec_or_personalized",
+            "perishable",
+            "hygiene_sealed",
+            "sealed_media_or_software",
+            "unsealed_by_consumer",
+            "inseparably_mixed",
+            "alcoholic_beverage",
+            "delivery_deferred_over_30_days",
+            "press_publication",
+            "public_auction",
+            "service_category",
+            "fixed_date_or_period"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "outcome": {
+      "enum": [
+        "yes",
+        "out_of_scope",
+        "excluded",
+        "expired",
+        null
+      ]
+    },
+    "usage": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "cost_usd": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "latency_s": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "error": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "item_id",
+    "variant",
+    "model",
+    "repeat",
+    "facts",
+    "outcome",
+    "usage",
+    "cost_usd",
+    "latency_s",
+    "error"
+  ],
+  "additionalProperties": false
+}
