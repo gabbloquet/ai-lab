@@ -164,6 +164,7 @@ def _reader(arm: str):
 
 
 def main(argv: list[str] | None = None) -> None:
+    os.environ.setdefault("PYDANTIC_AI_NO_BANNER", "1")  # la bannière pollue la sortie du run
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--items", type=Path, required=True)
     parser.add_argument("--split", choices=("dev", "test"), required=True)
