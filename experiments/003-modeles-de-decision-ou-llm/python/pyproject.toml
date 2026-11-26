@@ -3,7 +3,16 @@ name = "exp003-decision"
 version = "0.1.0"
 description = "Expérience 003 : un modèle de décision peut-il remplacer un LLM sur une décision réglementaire fermée ?"
 requires-python = ">=3.13"
-dependencies = []
+dependencies = [
+    "ailab-evals",
+    # Client de l'API Decisions d'OpenRouter : aucun SDK ne la couvre (alpha).
+    "httpx==0.28.1",
+    # Bras LLM : sortie structurée avec Mistral, comme dans la 002.
+    "pydantic-ai-slim[mistral]==2.65.0",
+]
+
+[tool.uv.sources]
+ailab-evals = { workspace = true }
 
 [build-system]
 requires = ["uv_build>=0.13.5,<0.14"]

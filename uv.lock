@@ -1047,6 +1047,18 @@ requires-dist = [
 name = "exp003-decision"
 version = "0.1.0"
 source = { editable = "experiments/003-modeles-de-decision-ou-llm/python" }
+dependencies = [
+    { name = "ailab-evals" },
+    { name = "httpx" },
+    { name = "pydantic-ai-slim", extra = ["mistral"] },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "ailab-evals", editable = "evals/python" },
+    { name = "httpx", specifier = "==0.28.1" },
+    { name = "pydantic-ai-slim", extras = ["mistral"], specifier = "==2.65.0" },
+]
 
 [[package]]
 name = "exp003-rag"
