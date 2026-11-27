@@ -36,7 +36,7 @@ GENERATORS = (
     "domains/droit-consommation/consommation_withdrawal_check.py",
     "domains/droit-consommation/consommation_withdrawal_build.py",
 )
-REVIEWER = "gemini-4-carbon, relecture lancée par le propriétaire"
+REVIEWER = "gemini-4-carbon, Agent Platform, multi-région eu (consommation_withdrawal_review.py)"
 
 
 @dataclass(frozen=True)

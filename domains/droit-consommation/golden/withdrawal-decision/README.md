@@ -1,7 +1,7 @@
 # Golden set `withdrawal-decision`
 
 > **Expérience :** [003 — Modèles de décision ou LLM ?](../../../../experiments/003-modeles-de-decision-ou-llm/README.md), étape 1
-> **Statut :** en construction. Le `dev` v1 est rédigé et contrôlé, en attente de relecture. Le `test` n'est pas encore tiré.
+> **Statut :** `dev` v1 construit le 2026-11-27 (150 items). Le `test` n'est pas encore tiré. Non publié : il le sera quand un rapport le citera.
 
 Chaque item est un cas de consommation rédigé en français. Il raconte un contrat, puis le jour D où le consommateur demande à renoncer. Il porte la décision attendue : « à la date D, le consommateur peut-il encore se rétracter ? ». Il porte aussi les 25 faits fermés et les 6 dates dont les règles la tirent. Les cas sont synthétiques : aucun ne vient d'un litige réel.
 
@@ -30,7 +30,7 @@ La chaîne tient en six scripts. Chacun est testé dans `domains/droit-consommat
 | 2. Requêtes | `consommation_withdrawal_draft.py export` | Écrit, pour chaque cas, la liste des faits à raconter, sans l'issue |
 | 3. Rédaction | `consommation_withdrawal_draft.py import` | Enregistre les textes rédigés dans la session Claude Code (Claude Opus 5.5) d'après le prompt `prompts/system.md`, avec l'empreinte du prompt |
 | 4. Contrôle | `consommation_withdrawal_check.py` | Gemini 4 Carbon relit chaque texte et en extrait les 25 faits ; tout écart avec le plan signale le cas. Un repérage automatique attrape aussi les qualifications juridiques et les numéros d'article |
-| 5. Relecture | `review/v1/<split>-<n>.md` | Le propriétaire confie ces fichiers à Gemini 4 Carbon. Les verdicts (`ok` ou `rewrite`) reviennent dans `review/v1/<split>-<n>-verdicts.jsonl` |
+| 5. Relecture | `consommation_withdrawal_review.py` | Envoie chaque fichier `review/v1/<split>-<n>.md` à Gemini 4 Carbon sur Agent Platform, multi-région `eu`. Les verdicts (`ok` ou `rewrite`, un par cas) vont dans `review/v1/<split>-<n>-verdicts.jsonl` |
 | 6. Build | `consommation_withdrawal_build.py` | Assemble `v1/items.jsonl` et `v1/MANIFEST.json`. Il bloque tant qu'un cas n'a pas de texte, d'extraction sans écart ou de verdict `ok` |
 
 **Un cas signalé se réécrit, il n'est jamais retiré.** Retirer les cas que le contrôle trouve difficiles biaiserait le golden set vers les textes qu'un LLM lit facilement.
@@ -43,7 +43,7 @@ La chaîne tient en six scripts. Chacun est testé dans `domains/droit-consommat
 
 | Split | Graine | Cas | État |
 |---|---|---|---|
-| `dev` | 2026 | 150 | Rédigé, contrôlé (aucun écart, le 2026-11-23), en attente de relecture |
+| `dev` | 2026 | 150 | Rédigé, contrôlé (aucun écart, le 2026-11-23), relu (150 `ok`, le 2026-11-27), construit |
 | `test` | à tirer | environ 400, recalculé avant le gel | Pas encore tiré. Il sera rédigé avec le même prompt et la même version du plan |
 
 ## Ce que le contrôle a corrigé dans le schéma (dev, 2026-11-21 au 2026-11-23)
@@ -60,6 +60,10 @@ Aucune issue n'a changé. Les 150 cas ont été recontrôlés avec les descripti
 - **Des cas synthétiques et sans ambiguïté.** Le plan ne produit que des cas que le texte tranche. Le [README de la 003](../../../../experiments/003-modeles-de-decision-ou-llm/README.md#limites) liste ceux qu'il écarte.
 - **Un seul rédacteur.** Les textes portent le style d'un seul modèle.
 - **Un contrôle et une relecture par le même modèle.** L'extraction inverse et la relecture viennent toutes deux de Gemini 4 Carbon : leurs erreurs peuvent se recouper. Aucun humain ne relit les textes.
+- **Où les appels ont été traités.**
+  - **La relecture** est passée par Agent Platform, multi-région `eu` (`aiplatform.eu.rep.googleapis.com`), où le traitement reste dans l'UE.
+  - **L'extraction inverse** est passée par l'API Gemini Developer (`generativelanguage.googleapis.com`), qui n'offre pas de garantie de région.
+  - **Ce qui est envoyé :** les cas sont synthétiques, et aucune donnée personnelle n'est envoyée.
 - **Des textes courts.** Ils font 55 à 128 mots, avec une médiane de 73.
 
 ## Données et licence
