@@ -1,0 +1,12 @@
+{
+  "case_id": "W0208",
+  "model": "claude-opus-5-5",
+  "harness": "Claude Code, rédigé dans la session",
+  "prompt_sha256": "5ac9229cea3853357e4ba04a824b2e819f0976c6e4a3f93ab1f7523d1cd5a25b",
+  "created_at": "2026-11-27T20:02:03+00:00",
+  "request": "Faits à raconter, tous et seulement eux :\n\n- Ce qui est vendu : une perceuse.\n- Comment le contrat a été conclu : vente au domicile du consommateur, le 19 janvier 2026.\n- Rien n'est encore livré au moment de la demande.\n- Avant la conclusion, le professionnel a remis les informations sur la possibilité de renoncer au contrat : conditions, délai, modalités et formulaire type.\n- Le consommateur écrit au professionnel le 24 janvier 2026 pour renoncer au contrat.",
+  "output": {
+    "case_text": "Le 19 janvier 2026, un démonstrateur d'une marque d'outillage vient chez Firmin et lui vend, à son domicile, une perceuse. Avant la signature, il lui remet les informations sur la possibilité de renoncer au contrat : conditions, délai, modalités et formulaire type. La perceuse doit lui être livrée plus tard. Le 24 janvier 2026, alors que rien ne lui a encore été livré, Firmin écrit au vendeur pour renoncer au contrat.",
+    "doubt": ""
+  }
+}

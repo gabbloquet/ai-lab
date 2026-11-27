@@ -1,0 +1,12 @@
+{
+  "case_id": "W0280",
+  "model": "claude-opus-5-5",
+  "harness": "Claude Code, rédigé dans la session",
+  "prompt_sha256": "5ac9229cea3853357e4ba04a824b2e819f0976c6e4a3f93ab1f7523d1cd5a25b",
+  "created_at": "2026-11-27T20:02:03+00:00",
+  "request": "Faits à raconter, tous et seulement eux :\n\n- Ce qui est vendu : un sac à dos.\n- Comment le contrat a été conclu : commandé en ligne juste après une sollicitation sur un salon, le 1er mai 2026.\n- Rien n'est encore livré au moment de la demande.\n- Avant la conclusion, le professionnel a remis les informations sur la possibilité de renoncer au contrat : conditions, délai, modalités et formulaire type.\n- Le consommateur écrit au professionnel le 2 mai 2026 pour renoncer au contrat.",
+  "output": {
+    "case_text": "Le 1er mai 2026, Joris visite un salon du voyage, où le vendeur d'une boutique de randonnée l'aborde à son stand et lui présente un sac à dos. Juste après, le même jour, il commande le sac en ligne, sur le site de la boutique. Avant de valider, il reçoit les informations sur la possibilité de renoncer au contrat : conditions, délai, modalités et formulaire type. Rien ne lui est encore livré quand, le 2 mai 2026, il écrit à la boutique pour renoncer au contrat.",
+    "doubt": ""
+  }
+}

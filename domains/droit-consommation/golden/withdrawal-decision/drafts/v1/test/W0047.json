@@ -1,0 +1,12 @@
+{
+  "case_id": "W0047",
+  "model": "claude-opus-5-5",
+  "harness": "Claude Code, rédigé dans la session",
+  "prompt_sha256": "5ac9229cea3853357e4ba04a824b2e819f0976c6e4a3f93ab1f7523d1cd5a25b",
+  "created_at": "2026-11-27T20:02:03+00:00",
+  "request": "Faits à raconter, tous et seulement eux :\n\n- Ce qui est vendu : une perceuse.\n- Comment le contrat a été conclu : signé en boutique à la suite d'un appel du vendeur, le 19 septembre 2026.\n- Le consommateur a reçu la livraison le 20 septembre 2026.\n- Avant la conclusion, le professionnel a remis les informations sur la possibilité de renoncer au contrat : conditions, délai, modalités et formulaire type.\n- Le consommateur écrit au professionnel le 16 octobre 2026 pour renoncer au contrat.",
+  "output": {
+    "case_text": "Le 19 septembre 2026, Victor reçoit l'appel d'un vendeur d'un magasin de bricolage, qui l'invite à venir voir une perceuse. À la suite de cet appel, il se rend au magasin et y signe l'achat le jour même. Avant la signature, le vendeur lui remet les informations sur la possibilité de renoncer au contrat : conditions, délai, modalités et formulaire type. La perceuse lui est livrée le 20 septembre 2026. Le 16 octobre 2026, Victor écrit au magasin pour renoncer au contrat.",
+    "doubt": ""
+  }
+}

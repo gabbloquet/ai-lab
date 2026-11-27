@@ -259,12 +259,22 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--version", default="v1")
     parser.add_argument("--workers", type=int, default=4)
     parser.add_argument("--review-parts", type=int, default=1)
+    parser.add_argument(
+        "--eu-project",
+        help="extraire avec Gemini 4 Carbon sur Agent Platform, multi-région eu (projet GCP)",
+    )
     args = parser.parse_args(argv)
 
     plans = plan_cases(args.n, args.seed)
     drafts_dir = GOLDEN_DIR / "drafts" / args.version / args.split
     checks_dir = GOLDEN_DIR / "checks" / args.version / args.split
-    done = run_checks(plans, drafts_dir, checks_dir, GeminiExtractor(), workers=args.workers)
+    if args.eu_project:
+        from consommation_withdrawal_review import GeminiEuReviewer
+
+        extractor: Extractor = GeminiEuReviewer(args.eu_project)
+    else:
+        extractor = GeminiExtractor()
+    done = run_checks(plans, drafts_dir, checks_dir, extractor, workers=args.workers)
     print(f"{len(done)} cas contrôlés dans {checks_dir}")
 
     drafts = {p.stem: _read_json(p) for p in drafts_dir.glob("*.json")}

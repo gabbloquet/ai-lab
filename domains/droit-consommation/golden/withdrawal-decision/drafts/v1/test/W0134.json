@@ -1,0 +1,12 @@
+{
+  "case_id": "W0134",
+  "model": "claude-opus-5-5",
+  "harness": "Claude Code, rédigé dans la session",
+  "prompt_sha256": "5ac9229cea3853357e4ba04a824b2e819f0976c6e4a3f93ab1f7523d1cd5a25b",
+  "created_at": "2026-11-27T20:02:03+00:00",
+  "request": "Faits à raconter, tous et seulement eux :\n\n- Ce qui est vendu : un maillot de bain sous emballage scellé.\n- Comment le contrat a été conclu : commande en ligne, le 20 octobre 2026.\n- Le consommateur a reçu la livraison le 25 octobre 2026.\n- Le bien est livré scellé pour des raisons d'hygiène : une fois ouvert, il ne peut plus être renvoyé.\n- Après la livraison, le consommateur a ouvert l'emballage scellé.\n- Avant la conclusion, le professionnel a remis les informations sur la possibilité de renoncer au contrat : conditions, délai, modalités et formulaire type.\n- Le consommateur écrit au professionnel le 24 décembre 2026 pour renoncer au contrat.",
+  "output": {
+    "case_text": "Le 20 octobre 2026, Zoé commande un maillot de bain sur le site internet d'une boutique de vêtements de plage. Avant de valider, elle reçoit les informations sur la possibilité de renoncer au contrat : conditions, délai, modalités et formulaire type. Le maillot est livré sous un emballage scellé pour des raisons d'hygiène : une fois ouvert, il ne peut plus être renvoyé. Zoé le reçoit le 25 octobre 2026 et, après la livraison, ouvre l'emballage scellé. Le 24 décembre 2026, elle écrit à la boutique pour renoncer au contrat.",
+    "doubt": ""
+  }
+}
