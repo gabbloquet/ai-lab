@@ -1,0 +1,41 @@
+{
+  "case_id": "W0197",
+  "model_requested": "gemini-4-carbon",
+  "model": "gemini-4-carbon",
+  "created_at": "2026-11-27T20:18:45+00:00",
+  "usage": {
+    "input_tokens": 2428,
+    "output_tokens": 222,
+    "thoughts_tokens": null
+  },
+  "extracted": {
+    "conclusion_mode": "in_person",
+    "conclusion_place": "professional_premises",
+    "after_phone_solicitation": false,
+    "solicited_elsewhere_just_before": true,
+    "during_sales_excursion": false,
+    "contract_object": "goods",
+    "delivery_pattern": "regular_supply",
+    "withdrawal_info_before_conclusion": true,
+    "payment_obligation": true,
+    "prior_express_consent": false,
+    "loss_acknowledged": false,
+    "consent_confirmation_provided": false,
+    "price_fluctuation": "none",
+    "made_to_spec_or_personalized": false,
+    "perishable": false,
+    "hygiene_sealed": false,
+    "sealed_media_or_software": false,
+    "unsealed_by_consumer": false,
+    "inseparably_mixed": false,
+    "alcoholic_beverage": false,
+    "delivery_deferred_over_30_days": false,
+    "press_publication": "subscription",
+    "public_auction": false,
+    "service_category": "not_applicable",
+    "fixed_date_or_period": false
+  },
+  "mismatches": [],
+  "banned_terms": [],
+  "raw_text": "{\"conclusion_mode\":\"in_person\",\"conclusion_place\":\"professional_premises\",\"after_phone_solicitation\":false,\"solicited_elsewhere_just_before\":true,\"during_sales_excursion\":false,\"contract_object\":\"goods\",\"delivery_pattern\":\"regular_supply\",\"withdrawal_info_before_conclusion\":true,\"payment_obligation\":true,\"prior_express_consent\":false,\"loss_acknowledged\":false,\"consent_confirmation_provided\":false,\"price_fluctuation\":\"none\",\"made_to_spec_or_personalized\":false,\"perishable\":false,\"hygiene_sealed\":false,\"sealed_media_or_software\":false,\"unsealed_by_consumer\":false,\"inseparably_mixed\":false,\"alcoholic_beverage\":false,\"delivery_deferred_over_30_days\":false,\"press_publication\":\"subscription\",\"public_auction\":false,\"service_category\":\"not_applicable\",\"fixed_date_or_period\":false}"
+}

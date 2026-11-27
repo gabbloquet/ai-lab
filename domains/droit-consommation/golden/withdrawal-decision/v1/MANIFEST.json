@@ -15,6 +15,10 @@
     "dev": {
       "n": 150,
       "seed": 2026
+    },
+    "test": {
+      "n": 400,
+      "seed": 2027
     }
   },
   "writer": {
@@ -34,6 +38,12 @@
         "yes": 57,
         "expired": 42,
         "out_of_scope": 15
+      },
+      "test": {
+        "out_of_scope": 40,
+        "expired": 99,
+        "excluded": 96,
+        "yes": 165
       }
     },
     "family": {
@@ -47,6 +57,17 @@
         "start_variant": 21,
         "scope_out": 12,
         "order_conflict": 6
+      },
+      "test": {
+        "order_conflict": 16,
+        "extension": 32,
+        "exclusion": 88,
+        "plain": 40,
+        "start_variant": 56,
+        "deadline_near": 88,
+        "near_exclusion": 36,
+        "scope_out": 32,
+        "before_receipt": 12
       }
     }
   }

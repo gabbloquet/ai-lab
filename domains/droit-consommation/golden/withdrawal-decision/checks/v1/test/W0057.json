@@ -1,0 +1,41 @@
+{
+  "case_id": "W0057",
+  "model_requested": "gemini-4-carbon",
+  "model": "gemini-4-carbon",
+  "created_at": "2026-11-27T20:07:20+00:00",
+  "usage": {
+    "input_tokens": 2402,
+    "output_tokens": 303,
+    "thoughts_tokens": null
+  },
+  "extracted": {
+    "conclusion_mode": "remote",
+    "conclusion_place": "not_applicable",
+    "after_phone_solicitation": false,
+    "solicited_elsewhere_just_before": false,
+    "during_sales_excursion": false,
+    "contract_object": "goods",
+    "delivery_pattern": "single",
+    "withdrawal_info_before_conclusion": true,
+    "payment_obligation": true,
+    "prior_express_consent": false,
+    "loss_acknowledged": false,
+    "consent_confirmation_provided": false,
+    "price_fluctuation": "none",
+    "made_to_spec_or_personalized": false,
+    "perishable": false,
+    "hygiene_sealed": false,
+    "sealed_media_or_software": false,
+    "unsealed_by_consumer": false,
+    "inseparably_mixed": true,
+    "alcoholic_beverage": false,
+    "delivery_deferred_over_30_days": false,
+    "press_publication": "not_applicable",
+    "public_auction": false,
+    "service_category": "not_applicable",
+    "fixed_date_or_period": false
+  },
+  "mismatches": [],
+  "banned_terms": [],
+  "raw_text": "{\n  \"conclusion_mode\": \"remote\",\n  \"conclusion_place\": \"not_applicable\",\n  \"after_phone_solicitation\": false,\n  \"solicited_elsewhere_just_before\": false,\n  \"during_sales_excursion\": false,\n  \"contract_object\": \"goods\",\n  \"delivery_pattern\": \"single\",\n  \"withdrawal_info_before_conclusion\": true,\n  \"payment_obligation\": true,\n  \"prior_express_consent\": false,\n  \"loss_acknowledged\": false,\n  \"consent_confirmation_provided\": false,\n  \"price_fluctuation\": \"none\",\n  \"made_to_spec_or_personalized\": false,\n  \"perishable\": false,\n  \"hygiene_sealed\": false,\n  \"sealed_media_or_software\": false,\n  \"unsealed_by_consumer\": false,\n  \"inseparably_mixed\": true,\n  \"alcoholic_beverage\": false,\n  \"delivery_deferred_over_30_days\": false,\n  \"press_publication\": \"not_applicable\",\n  \"public_auction\": false,\n  \"service_category\": \"not_applicable\",\n  \"fixed_date_or_period\": false\n}"
+}

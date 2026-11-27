@@ -1,7 +1,7 @@
 # Golden set `withdrawal-decision`
 
 > **Expérience :** [003 — Modèles de décision ou LLM ?](../../../../experiments/003-modeles-de-decision-ou-llm/README.md), étape 1
-> **Statut :** `dev` v1 construit le 2026-11-27 (150 items). Le `test` n'est pas encore tiré. Non publié : il le sera quand un rapport le citera.
+> **Statut :** v1 construite le 2026-11-27 : `dev` (150 items) et `test` (400 items). Non publiée : elle le sera quand un rapport la citera.
 
 Chaque item est un cas de consommation rédigé en français. Il raconte un contrat, puis le jour D où le consommateur demande à renoncer. Il porte la décision attendue : « à la date D, le consommateur peut-il encore se rétracter ? ». Il porte aussi les 25 faits fermés et les 6 dates dont les règles la tirent. Les cas sont synthétiques : aucun ne vient d'un litige réel.
 
@@ -44,7 +44,7 @@ La chaîne tient en six scripts. Chacun est testé dans `domains/droit-consommat
 | Split | Graine | Cas | État |
 |---|---|---|---|
 | `dev` | 2026 | 150 | Rédigé, contrôlé (aucun écart, le 2026-11-23), relu (150 `ok`, le 2026-11-27), construit |
-| `test` | à tirer | environ 400, recalculé avant le gel | Pas encore tiré. Il sera rédigé avec le même prompt et la même version du plan |
+| `test` | 2027 | 400 | Rédigé avec le même prompt et la même version du plan que le `dev`, sans cas commun avec lui. Contrôlé dans l'UE (aucun écart) et relu dans l'UE (400 `ok`), le 2026-11-27, construit |
 
 ## Ce que le contrôle a corrigé dans le schéma (dev, 2026-11-21 au 2026-11-23)
 
@@ -62,7 +62,7 @@ Aucune issue n'a changé. Les 150 cas ont été recontrôlés avec les descripti
 - **Un contrôle et une relecture par le même modèle.** L'extraction inverse et la relecture viennent toutes deux de Gemini 4 Carbon : leurs erreurs peuvent se recouper. Aucun humain ne relit les textes.
 - **Où les appels ont été traités.**
   - **La relecture** est passée par Agent Platform, multi-région `eu` (`aiplatform.eu.rep.googleapis.com`), où le traitement reste dans l'UE.
-  - **L'extraction inverse** est passée par l'API Gemini Developer (`generativelanguage.googleapis.com`), qui n'offre pas de garantie de région.
+  - **L'extraction inverse du `dev`** est passée par l'API Gemini Developer (`generativelanguage.googleapis.com`), qui n'offre pas de garantie de région. **Celle du `test`** est passée par Agent Platform, multi-région `eu`.
   - **Ce qui est envoyé :** les cas sont synthétiques, et aucune donnée personnelle n'est envoyée.
 - **Des textes courts.** Ils font 55 à 128 mots, avec une médiane de 73.
 
