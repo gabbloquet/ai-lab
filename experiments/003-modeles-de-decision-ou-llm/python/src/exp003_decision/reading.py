@@ -7,6 +7,7 @@ faits en sortie structurée ; le modèle de décision reçoit une question par f
 
 from __future__ import annotations
 
+import asyncio
 import json
 import time
 from dataclasses import dataclass
@@ -16,6 +17,7 @@ from typing import Literal
 from consommation_withdrawal_facts import FACT_DESCRIPTIONS, closed_facts_schema
 from pydantic import BaseModel, ConfigDict, Field, create_model
 from pydantic_ai import Agent
+from pydantic_ai.exceptions import ModelConnectionError, ModelServerError, ModelUnavailableError
 from pydantic_ai.models import Model
 from pydantic_ai.settings import ModelSettings
 
@@ -46,6 +48,10 @@ READING_INSTRUCTIONS = (
     "toi-même si le consommateur peut renoncer au contrat."
 )
 TEMPERATURE = 0.0
+# Une panne du fournisseur (5xx, connexion coupée) n'est pas une lecture du modèle : on relance,
+# comme le client Decisions relance un 429. Une sortie hors schéma, elle, n'est pas relancée.
+TRANSIENT_ERRORS = (ModelUnavailableError, ModelServerError, ModelConnectionError)
+TRANSIENT_RETRIES = 4
 
 
 def load_articles(nums: tuple[str, ...]) -> list[dict]:
@@ -90,7 +96,10 @@ def _plain(value: object) -> object:
 class LlmReader:
     """Le bras LLM : une sortie structurée des 25 faits, sans nouvel essai en cas d'échec."""
 
-    def __init__(self, model: Model | str, *, settings: ModelSettings | None = None) -> None:
+    def __init__(
+        self, model: Model | str, *, settings: ModelSettings | None = None, backoff_s: float = 5.0
+    ) -> None:
+        self._backoff_s = backoff_s
         self._agent = Agent(
             model,
             output_type=facts_model(),
@@ -101,10 +110,17 @@ class LlmReader:
 
     async def read(self, case_text: str) -> Reading:
         start = time.monotonic()
-        try:
-            result = await self._agent.run(f"Cas :\n{case_text}")
-        except Exception as exc:  # noqa: BLE001 - une lecture ratée est notée, pas levée
-            return Reading(None, {}, time.monotonic() - start, f"{type(exc).__name__}: {exc}")
+        for attempt in range(TRANSIENT_RETRIES + 1):
+            try:
+                result = await self._agent.run(f"Cas :\n{case_text}")
+                break
+            except TRANSIENT_ERRORS as exc:
+                if attempt == TRANSIENT_RETRIES:
+                    elapsed = time.monotonic() - start
+                    return Reading(None, {}, elapsed, f"{type(exc).__name__}: {exc}")
+                await asyncio.sleep(self._backoff_s * 2**attempt)
+            except Exception as exc:  # noqa: BLE001 - une lecture ratée est notée, pas levée
+                return Reading(None, {}, time.monotonic() - start, f"{type(exc).__name__}: {exc}")
         usage = result.usage
         facts = {k: _plain(v) for k, v in result.output.model_dump().items()}
         return Reading(
