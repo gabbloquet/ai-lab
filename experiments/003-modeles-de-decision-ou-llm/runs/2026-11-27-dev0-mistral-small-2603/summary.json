@@ -1,0 +1,29 @@
+{
+  "split": "dev",
+  "arm": "llm:mistral:mistral-small-2603",
+  "k": 1,
+  "items": 150,
+  "created_at": "20261127T150625Z",
+  "langfuse": false,
+  "langfuse_flushed": true,
+  "prices": {
+    "checked": "2026-11-26",
+    "mistral": "https://docs.mistral.ai/inference/pricing"
+  },
+  "variants": {
+    "mistral-small-2603": {
+      "executions": 150,
+      "correct": 0.9066666666666666,
+      "invalid_rate": 0.0,
+      "facts_accuracy": 0.9912000000000001,
+      "wrong_facts": {
+        "solicited_elsewhere_just_before": 11,
+        "contract_object": 7,
+        "delivery_pattern": 7,
+        "conclusion_place": 4,
+        "conclusion_mode": 3,
+        "service_category": 1
+      }
+    }
+  }
+}

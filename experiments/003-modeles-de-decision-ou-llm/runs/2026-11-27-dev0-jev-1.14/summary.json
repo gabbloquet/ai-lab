@@ -1,0 +1,27 @@
+{
+  "split": "dev",
+  "arm": "decision:typesafe/jev-1.14",
+  "k": 1,
+  "items": 150,
+  "created_at": "20261127T145617Z",
+  "langfuse": false,
+  "langfuse_flushed": true,
+  "prices": {
+    "checked": "2026-11-26",
+    "mistral": "https://docs.mistral.ai/inference/pricing"
+  },
+  "variants": {
+    "jev-1.14": {
+      "executions": 150,
+      "correct": 1.0,
+      "invalid_rate": 0.0,
+      "facts_accuracy": 0.9941333333333333,
+      "wrong_facts": {
+        "contract_object": 11,
+        "solicited_elsewhere_just_before": 6,
+        "fixed_date_or_period": 3,
+        "sealed_media_or_software": 2
+      }
+    }
+  }
+}

@@ -233,7 +233,7 @@ Le split `dev` sert à mettre au point les variantes, le split `test` à les jug
 
 | # | Date | Étape | Variante | Modification | Motif | Métrique principale, dev |
 |---|---|---|---|---|---|---|
-| 1 | | | | | | |
+| 0 | 2026-11-27 | 1 | les quatre bras | Aucune : run de départ, avant tout cycle | Mesurer le point de départ, constater la règle de Ministral 14B, mesurer s_d | Small 0,907 ; Large 1,000 ; Jev 1,000 ; Decider 1,000 |
 
 **Commit de gel :** à venir
 **Run final sur le `test` :** à venir
@@ -324,7 +324,34 @@ Le split `dev` sert à mettre au point les variantes, le split `test` à les jug
 
 ## Résultats
 
-Aucun run à ce jour.
+Aucun run `test` à ce jour.
+
+### Étape 1 — premier run `dev`, avant tout cycle (2026-11-27, résultats `dev`, ne portent pas le verdict)
+
+Golden set `withdrawal-decision` v1, split `dev`, 150 items, k = 1, spec `withdrawal-decision/v1`. Runs dans `runs/2026-11-27-dev0-*`.
+
+| Bras | `correct` | Sorties invalides | `facts_accuracy` | Coût total | Latence médiane | Faits les plus souvent faux |
+|---|---|---|---|---|---|---|
+| Mistral Small 2603 | 0,907 | 0 % | 0,991 | 0,135 $ (barème) | 1,4 s | `solicited_elsewhere_just_before` (11), `contract_object` (7), `delivery_pattern` (7) |
+| Mistral Large 4 | 1,000 | 0 % | 0,9995 | 1,087 $ (barème) | 17,1 s | `contract_object` (1), `fixed_date_or_period` (1) |
+| Jev 1.14 | 1,000 | 0 % | 0,994 | 0,041 $ (`usage.cost`) | 0,3 s | `contract_object` (11), `solicited_elsewhere_just_before` (6) |
+| Decider v1.3 gratuit | 1,000 | 0 % | 0,9995 | 0 $ (gratuit) | 3,2 s, rythme du quota | `contract_object` (1), `sealed_media_or_software` (1) |
+
+**Règle de Ministral 14B : constatée le 2026-11-27, Ministral 14B n'entre pas.** Mistral Small n'a aucune sortie invalide sur 150 lectures, sous le seuil de 5 %. La famille de Holm de l'étape 1 compte donc m = 4 comparaisons.
+
+**Incident.**
+- **Ce qui s'est passé :** au premier passage, Mistral a renvoyé 15 HTTP 503 (« upstream connect error ») sur les 150 cas de Mistral Small. Le harnais les comptait comme des lectures ratées.
+- **La correction :** le lecteur LLM relance maintenant les pannes du fournisseur (commit `d9941ac`). Le run de Mistral Small a été relancé en entier.
+- **Ce qui reste :** le premier passage est gardé, dans `runs/2026-11-27-dev0-mistral-small-2603-incident-503`.
+
+**Dispersion mesurée sur le `dev`** (paires « modèle de décision / LLM », `correct`, k = 1) :
+
+| Paire | Delta `dev` | s_d | n_test pour un MDE de 5 points (m = 4) |
+|---|---|---|---|
+| Jev ou Decider contre Mistral Small | +0,093 | 0,292 | 380 |
+| Jev ou Decider contre Mistral Large 4 | 0,000 | 0,000 | sans objet : aucun désaccord sur le `dev` |
+
+**Effet de plafond.** Trois bras sur quatre décident juste sur les 150 cas du `dev`. Les comparaisons à Mistral Large 4 n'ont aucune dispersion sur le `dev`. Le `test` dira si la perte de 5 points est exclue.
 
 ## Verdict
 
