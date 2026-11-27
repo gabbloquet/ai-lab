@@ -227,7 +227,7 @@ Le split `dev` sert à mettre au point les variantes, le split `test` à les jug
 2. **Gel avant le run final.** Les variantes sont figées par un commit, et plus rien ne change ensuite.
 3. **Un seul run sur le `test`.** On ne relance pas pour obtenir un meilleur résultat. Un run raté pour une raison technique (panne, quota dépassé) se relance en entier, et l'incident est noté dans les Limites.
 
-**Budget d'itération :** N = 3 cycles par bras et par étape (tranché le 2026-11-20). Un bras est un modèle : chacun des deux LLM (trois avec Ministral 14B) et chacun des deux modèles de décision.
+**Budget d'itération :** N = 3 cycles par bras et par étape (tranché le 2026-11-20). **Étape 1 : aucun cycle utilisé (tranché le 2026-11-27).** Trois bras sur quatre sont au plafond sur le `dev` au run de départ. Travailler le seul prompt de Mistral Small aurait donné plus d'effort à un bras qu'aux autres. Les quatre bras sont donc gelés tels qu'au run de départ. Un bras est un modèle : chacun des deux LLM (trois avec Ministral 14B) et chacun des deux modèles de décision.
 
 **Journal d'itération**, sur le `dev` uniquement :
 
@@ -377,6 +377,7 @@ Limites connues dès le cadrage, à compléter après les runs :
   - **ses quotas étalent les runs :** OpenRouter limite les modèles `:free` à 20 requêtes par minute, et à 1 000 par jour à partir de 10 $ de crédits achetés, 50 en dessous ([limites](https://openrouter.ai/docs/api/reference/limits), vérifié le 2026-11-19).
 - **Étape 2 : un budget de calcul inégal.** Le LLM reçoit 10 appels par cas, le modèle de décision un seul. Le coût et la latence publiés le montrent.
 - **Étape 2 : une confiance grossière pour le LLM.** Sur 10 tirages, la part de votes ne prend que des multiples de 0,1. Le seuil du LLM se choisit donc parmi peu de valeurs, alors que celui du modèle de décision est continu.
+- **Étape 1 : un effet de plafond.** Au run de départ, Mistral Large 4, Jev et Decider décident juste sur les 150 cas du `dev`. Le golden set n'a pas été rendu plus difficile au vu de ces résultats (tranché le 2026-11-27) : régler la difficulté du `test` d'après le `dev` reviendrait à choisir l'écart à mesurer. Le verdict vaut pour des cas que le texte tranche. Face à Mistral Large 4, il dira si l'IC exclut une perte de 5 points, pas si un bras dépasse l'autre.
 - **Une asymétrie de facturation.** Les modèles de décision ne facturent que l'entrée, ou presque ; les LLM facturent entrée et sortie.
 - **Le français des modèles de décision : non vérifié** au 2026-11-19. L'index AA ne couvre que l'anglais.
 - **La taille de contexte : vérifiée le 2026-11-19** (`context_length` de l'API des modèles). Elle va de 8 192 tokens (`jaredpalmer/kev-4b`) à 1 050 000 (`openai/gpt-6-luna-decisions`). Elle est de 262 144 pour Jev 1.14 et pour Decider v1.2. La taille des articles fournis, en tokens, n'est pas encore mesurée.
