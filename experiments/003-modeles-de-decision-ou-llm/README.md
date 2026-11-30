@@ -235,7 +235,23 @@ Le split `dev` sert à mettre au point les variantes, le split `test` à les jug
 |---|---|---|---|---|---|---|
 | 0 | 2026-11-27 | 1 | les quatre bras | Aucune : run de départ, avant tout cycle | Mesurer le point de départ, constater la règle de Ministral 14B, mesurer s_d | Small 0,907 ; Large 1,000 ; Jev 1,000 ; Decider 1,000 |
 
-**Commit de gel :** à venir
+**Protocole du run final de l'étape 1** (figé le 2026-11-30, avant le commit de gel) :
+
+| Élément | Valeur |
+|---|---|
+| Golden set, spec | `withdrawal-decision` v1, split `test` (400 items, graine 2027) ; spec `withdrawal-decision/v1` |
+| Bras | Gelés tels qu'au run de départ, sans cycle : `mistral:mistral-small-2603`, `mistral:mistral-large-4-0` (API Mistral, température 0), `typesafe/jev-1.14`, `perplexity/pplx-decider-v1.3:free` (API Decisions d'OpenRouter) |
+| Répétitions | k = 3 par item et par bras ; pᵢ est la moyenne des 3 |
+| Comparaisons | Les 4 paires « modèle de décision (B) contre LLM (A) » sur `correct`, en `higher_better` |
+| Famille de Holm | Les 4 comparaisons de l'étape, α = 0,05 |
+| Verdict de l'étape | **Le verdict corrigé de Holm** (`verdict_holm`) ; le verdict non corrigé est publié à côté |
+| Lecture | Pour chaque paire, dire si l'IC exclut une perte de 5 points, et un gain de 5 points |
+| Métriques secondaires | `facts_accuracy` (comparaison appariée), `valid`, coût par décision en dollars, latence médiane |
+| Analyse | `python -m exp003_decision.analysis <items.jsonl> <runs…>` (`analysis.py`, figé au gel) |
+| Incident technique | Un run raté pour une raison technique se relance en entier, et l'incident est noté |
+| Langfuse | Non utilisé : le Langfuse local ne répond pas. Les fichiers JSONL sont la source de vérité |
+
+**Commit de gel :** voir `git log` (message « 003 : geler l'étape 1 avant le run final »)
 **Run final sur le `test` :** à venir
 
 ## Mesures
