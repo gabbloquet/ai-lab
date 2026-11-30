@@ -28,7 +28,7 @@ from consommation_withdrawal_facts import facts_from_json
 from consommation_withdrawal_rules import CaseDates, decide
 
 from ailab_evals.withdrawal_decision import score_execution
-from exp003_decision.decisions_client import DecisionsClient, DecisionsRateLimited
+from exp003_decision.decisions_client import DecisionsClient, DecisionsError, DecisionsRateLimited
 from exp003_decision.pricing import PRICE_SOURCES, cost_usd
 from exp003_decision.questions import build_questions, facts_from_answers
 from exp003_decision.reading import LlmReader, Reading, decision_state
@@ -39,6 +39,7 @@ RUNS_DIR = Path(__file__).resolve().parents[3] / "runs"
 ROOT = Path(__file__).resolve().parents[5]
 FREE_MODEL_INTERVAL_S = 3.2  # 20 requêtes par minute pour un modèle :free (limites OpenRouter)
 MAX_RATE_LIMIT_RETRIES = 5
+SERVER_ERROR_RETRIES = 4
 
 
 class Reader(Protocol):
@@ -48,8 +49,11 @@ class Reader(Protocol):
 class DecisionReader:
     """Le bras modèle de décision : une requête, 25 questions, au rythme du quota."""
 
-    def __init__(self, client: DecisionsClient, model: str, *, min_interval_s: float) -> None:
+    def __init__(
+        self, client: DecisionsClient, model: str, *, min_interval_s: float, backoff_s: float = 5.0
+    ) -> None:
         self._client, self._model, self._interval = client, model, min_interval_s
+        self._backoff_s = backoff_s
         self._questions = build_questions()
         self._lock = asyncio.Lock()
         self._last_call = 0.0
@@ -57,7 +61,8 @@ class DecisionReader:
 
     async def read(self, case_text: str) -> Reading:
         start = time.monotonic()
-        for _ in range(MAX_RATE_LIMIT_RETRIES + 1):
+        server_errors = 0
+        for _ in range(MAX_RATE_LIMIT_RETRIES + SERVER_ERROR_RETRIES + 1):
             async with self._lock:
                 wait = self._last_call + self._interval - time.monotonic()
                 if wait > 0:
@@ -72,6 +77,13 @@ class DecisionReader:
                     60.0 if limited.retry_after_s is None else limited.retry_after_s
                 )
                 continue
+            except DecisionsError as error:
+                # Une 5xx d'OpenRouter est une panne : on relance. Une 402 (crédits), non.
+                if error.status >= 500 and server_errors < SERVER_ERROR_RETRIES:
+                    await asyncio.sleep(self._backoff_s * 2**server_errors)
+                    server_errors += 1
+                    continue
+                return Reading(None, {}, time.monotonic() - start, f"DecisionsError: {error}")
             except Exception as exc:  # noqa: BLE001 - une lecture ratée est notée, pas levée
                 return Reading(None, {}, time.monotonic() - start, f"{type(exc).__name__}: {exc}")
             self.last_cost_usd = result.cost_usd

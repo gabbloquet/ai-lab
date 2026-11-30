@@ -126,3 +126,28 @@ def test_flush_with_deadline_gives_up_on_a_stuck_flush() -> None:
     assert flush_with_deadline(lambda: None, seconds=1.0) is True
     assert flush_with_deadline(lambda: release.wait(5), seconds=0.05) is False
     release.set()
+
+
+def test_decision_reader_retries_server_errors_but_not_missing_credits() -> None:
+    from exp003_decision.decisions_client import DecisionsError
+
+    class Flaky(FakeClient):
+        def decide(self, model, state, questions):
+            self.calls += 1
+            if self.calls == 1:
+                raise DecisionsError(500, "Internal Server Error")
+            return super().decide(model, state, questions)
+
+    reader = DecisionReader(
+        Flaky({"perishable": {"type": "noul", "noul": 0.8}}), "m", min_interval_s=0.0, backoff_s=0.0
+    )
+    assert asyncio.run(reader.read("Le cas.")).error is None
+
+    class Broke(FakeClient):
+        def decide(self, model, state, questions):
+            self.calls += 1
+            raise DecisionsError(402, "Insufficient credits")
+
+    client = Broke({})
+    reading = asyncio.run(DecisionReader(client, "m", min_interval_s=0.0, backoff_s=0.0).read("x"))
+    assert "402" in reading.error and client.calls == 1

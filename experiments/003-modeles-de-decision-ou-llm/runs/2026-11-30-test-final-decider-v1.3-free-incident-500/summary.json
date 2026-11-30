@@ -1,0 +1,48 @@
+{
+  "split": "test",
+  "arm": "decision:perplexity/pplx-decider-v1.3:free",
+  "k": 3,
+  "items": 400,
+  "created_at": "20261130T223328Z",
+  "langfuse": false,
+  "langfuse_flushed": true,
+  "prices": {
+    "checked": "2026-11-26",
+    "mistral": "https://docs.mistral.ai/inference/pricing"
+  },
+  "variants": {
+    "decider-v1.3-free": {
+      "executions": 1200,
+      "correct": 0.9866666666666667,
+      "invalid_rate": 0.0008333333333333334,
+      "facts_accuracy": 0.9990992493744788,
+      "wrong_facts": {
+        "perishable": 16,
+        "contract_object": 13,
+        "conclusion_mode": 1,
+        "conclusion_place": 1,
+        "after_phone_solicitation": 1,
+        "solicited_elsewhere_just_before": 1,
+        "during_sales_excursion": 1,
+        "delivery_pattern": 1,
+        "withdrawal_info_before_conclusion": 1,
+        "payment_obligation": 1,
+        "prior_express_consent": 1,
+        "loss_acknowledged": 1,
+        "consent_confirmation_provided": 1,
+        "price_fluctuation": 1,
+        "made_to_spec_or_personalized": 1,
+        "hygiene_sealed": 1,
+        "sealed_media_or_software": 1,
+        "unsealed_by_consumer": 1,
+        "inseparably_mixed": 1,
+        "alcoholic_beverage": 1,
+        "delivery_deferred_over_30_days": 1,
+        "press_publication": 1,
+        "public_auction": 1,
+        "service_category": 1,
+        "fixed_date_or_period": 1
+      }
+    }
+  }
+}

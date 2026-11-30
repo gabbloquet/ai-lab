@@ -1,0 +1,26 @@
+{
+  "split": "test",
+  "arm": "llm:mistral:mistral-large-4-0",
+  "k": 3,
+  "items": 400,
+  "created_at": "20261130T223328Z",
+  "langfuse": false,
+  "langfuse_flushed": true,
+  "prices": {
+    "checked": "2026-11-26",
+    "mistral": "https://docs.mistral.ai/inference/pricing"
+  },
+  "variants": {
+    "mistral-large-4-0": {
+      "executions": 1200,
+      "correct": 0.9925,
+      "invalid_rate": 0.0,
+      "facts_accuracy": 0.9993333333333334,
+      "wrong_facts": {
+        "perishable": 9,
+        "fixed_date_or_period": 9,
+        "contract_object": 2
+      }
+    }
+  }
+}
