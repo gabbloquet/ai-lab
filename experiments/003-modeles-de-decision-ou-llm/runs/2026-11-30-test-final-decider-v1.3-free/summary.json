@@ -1,0 +1,25 @@
+{
+  "split": "test",
+  "arm": "decision:perplexity/pplx-decider-v1.3:free",
+  "k": 3,
+  "items": 400,
+  "created_at": "20261130T234736Z",
+  "langfuse": false,
+  "langfuse_flushed": true,
+  "prices": {
+    "checked": "2026-11-26",
+    "mistral": "https://docs.mistral.ai/inference/pricing"
+  },
+  "variants": {
+    "decider-v1.3-free": {
+      "executions": 1200,
+      "correct": 0.9875,
+      "invalid_rate": 0.0,
+      "facts_accuracy": 0.9991000000000001,
+      "wrong_facts": {
+        "perishable": 15,
+        "contract_object": 12
+      }
+    }
+  }
+}
