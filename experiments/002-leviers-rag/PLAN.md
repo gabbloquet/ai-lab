@@ -80,7 +80,7 @@ Deux critères : `correct` et le taux de réponses inventées. Le coût se compa
 
 - ~~**Combien de regards sur le `test` v5 ?**~~ : tranché le 2026-11-12. Les étapes 7 et 8 s'arrêtent à leur gel ; leur seul run `test` est le run consolidé 2.
 - ~~**Générateurs du run consolidé 2**~~ : tranché le 2026-11-15. Les trois actuels pour les étapes 1 à 6 ; les candidats de l'étape 7 en `top_k_20` seulement.
-- **Taille de la v5 par mode**, à fixer d'après le MDE visé.
+- ~~**Taille de la v5 par mode**~~ : tranché le 2026-11-12 par la publication de la v5 (`bbe52d9`). Le corpus étant épuisé pour les modes à valeurs, chaque mode du `dev` garde ce qui passe les contrôles ; le `test` est celui de la v4. Composition : [README du golden set](../../domains/droit-consommation/golden/rag-qa/README.md), section « v5 ».
 
 ## Écartés, et pourquoi
 
